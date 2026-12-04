@@ -35,7 +35,7 @@
 
 ## 3. Decision
 
-하네스에 6개 부품을 둔다.
+하네스에 5개 부품을 둔다.
 
 ### 3.1 연결표 (코드 레포 ↔ docs 레포)
 
@@ -48,6 +48,8 @@
 | carelog-fe / carelog-be | carelog-architecture |
 | platform-* | harness-foundation-docs |
 | AI 공통 (oh-my-ai, Shared AI) | shared-ai-architecture |
+
+- 연결표가 낡아 다른 제품의 정본을 가리킬 수 있다. 매핑이 의심되면 docs 갱신을 보류하고 Owner에게 확인한다.
 
 ### 3.2 docs 레포 4칸 표준
 
@@ -63,18 +65,30 @@
   finance의 `decision-log.md`는 그대로 활용한다.
 - 레포 이름은 바꾸지 않는다.
 
+기존 기록 형식이 제품마다 다르다.
+harness-foundation-docs `docs/decisions/`는 Owner 외 결정도 담는다.
+finance-harness-architecture `decision-log.md`는 사실상 ADR 목록이다.
+그래서 제품별 위치를 표로 지정한다. 모두 **후보**이고, 확정은 구현 단계에서 Owner가 한다.
+
+| docs 레포 | Owner 결정 기록 위치 (후보) | 훅 검사 경로 (후보) |
+| --- | --- | --- |
+| harness-foundation-docs | `docs/decisions/` (Owner 결정 항목 구분 필요) | `docs/adr/`, `docs/decisions/` |
+| finance-harness-architecture | `decisions/` 신설 (RPL-271) | `adr/`, `decisions/`, `decision-log.md` |
+| carelog-architecture | `decisions/` 신설 | `adr/`, `decisions/` |
+| shared-ai-architecture | `docs/decisions/` 신설 | `docs/adr/`, `docs/decisions/` |
+
+- finance `decision-log.md`는 이름이 달라도 검사 경로에 넣어 빠지지 않게 한다.
+
 ### 3.3 지침 (oh-my-ai `instructions/harness.md`)
 
 - 계약 변경은 spec 먼저, 코드는 그 다음.
 - Owner 결정은 확정 즉시 `decisions/`에 기록한다. Jira에는 링크만 둔다.
 - AI는 새 세션을 직접 만들지 않는다. 프롬프트·붙일 레포·모델을 Owner에게 준다.
   - 예외: Owner가 명시 요청했고 대상이 단일 레포일 때.
+- 계약 변경·결정 발생·PR 생성 시 "어디에 무엇을 적는지"도 지침에 둔다.
+  절차가 길어지면 그때 플레이북으로 뺀다. 지금은 별도 스킬을 만들지 않는다.
 
-### 3.4 플레이북 스킬 (가칭 `spec-sync`)
-
-- 계약 변경·결정 발생·PR 생성 시 "어디에 무엇을 적는지"를 안내한다.
-
-### 3.5 훅/CI
+### 3.4 훅/CI
 
 | 대상 | 검사 | 강도 |
 | --- | --- | --- |
@@ -82,7 +96,7 @@
 | docs PR의 `adr/`·`decisions/` 항목 | Jira 키 | 경고 |
 | `create_session` 호출 | 새 세션 생성 경고 | 경고만. Owner 의도를 훅이 판정할 수 없으므로 차단하지 않음 |
 
-### 3.6 결정 누락 점검
+### 3.5 결정 누락 점검
 
 - 새 스킬을 만들지 않는다.
 - 기존 `project-context` CONTEXT CHECKPOINT를 확장한다.
@@ -92,15 +106,18 @@
 
 | 기존 장치 | 역할 | 이 ADR과의 관계 |
 | --- | --- | --- |
-| `project-context` (`docs/context/`) | 세션 맥락 | 정본은 docs 레포에만 둔다. context는 링크로 연결 |
+| `project-context` (`docs/context/`) | 세션 맥락 | 결정 원문은 docs 레포에 한 번만 적는다. context 결정 로그 행에는 링크만 둔다 |
 | 문서 산출물 추적 정책 | 내부 계획·가격 문서 공개 레포 금지 | 유지. `history/`에는 검토 완료분만 |
 | Jira-first 훅 (`scripts/prompt-routing-hook.mjs`) | 착수 전 이슈 확인 | 겹치지 않음. 이 ADR은 PR·결정 기록 시점 |
+
+- 후속 구현: oh-my-ai `skills/project-context/SKILL.md`는 지금 context 결정 로그에 결정 행을 추가하라고 지시한다. 이 스킬을 "원문은 docs 레포, context에는 링크" 규칙에 맞게 고친다. 지금은 수정하지 않는다.
 
 ## 5. Alternatives
 
 - **문서만 정리하고 하네스는 그대로**: 규칙이 다시 문서 밖으로 샌다. 버림.
 - **처음부터 차단 훅**: 오경고 비용을 모른 채 작업을 막는다. 경고로 시작.
 - **결정 누락 전용 새 스킬**: project-context와 겹친다. 기존 체크포인트 확장.
+- **별도 `spec-sync` 플레이북 스킬**: 지금은 지침 몇 줄로 충분하다. 지침(§3.3)에 합침.
 
 ## 6. Consequences
 
@@ -115,7 +132,8 @@
 
 ### 한계
 - 결정 누락은 완전 자동 감지가 불가능하다.
-- 대화·Jira에만 남은 결정은 체크포인트(§3.6) 표시에 의존한다.
+- 대화·Jira에만 남은 결정은 체크포인트(§3.5) 표시에 의존한다.
+- 형식 검사는 잘못된 링크나 관성적인 "영향 없음"도 통과시킨다. 링크 적합성과 예외 사유는 PR 리뷰에서 확인한다.
 
 ### 롤백
 - 훅은 경고 전용으로 시작하므로 훅 제거로 원복된다.
@@ -124,11 +142,11 @@
 ## 7. 실행 순서
 
 1. 이 ADR 승인.
-2. oh-my-ai 구현: RPL-272(PR 검사 훅), RPL-273(지침).
+2. oh-my-ai 구현: RPL-272(PR 검사 훅), RPL-273(지침, project-context 스킬 링크 규칙 정리 포함).
 3. finance-harness-architecture 시범: RPL-270(현행화), RPL-271(4칸 폴더).
 
 ## 8. Owner 결정 대기
 
-- 연결표(§3.1) 짝 확정.
+- 연결표(§3.1) 짝과 제품별 결정 기록 위치·훅 검사 경로(§3.2) 확정.
 - 코드 PR 검사의 경고 → 차단 전환 시점.
 - 다른 docs 레포로 확산하는 순서.
