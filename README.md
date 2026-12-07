@@ -1,3 +1,5 @@
+이 레포는 Shared AI 아키텍처의 정본 spec이다.
+
 # Shared AI Architecture
 
 이 Repository는 Ranikun Labs의 여러 Product(Carelog, Finance Harness 및 향후 Product)가
