@@ -22,8 +22,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ranikun-labs/oh-my-ai
-          # 재현성을 위해 검증된 태그나 커밋 SHA로 고정하는 것을 권장한다.
-          ref: master
+          # RPL-321: 도구 변경이 이 레포 검사에 바로 번지지 않게 검수된 oh-my-ai 커밋으로 고정한다(태그는 옮겨질 수 있어 SHA 사용).
+          # 올리는 법: 새 SHA로 `knowledge manifest . --apply` 후 check PASS 확인, 이 줄과 manifest를 한 PR에서 함께 바꾼다.
+          ref: ef06d227abcfb62bc44eebd68a7eff02b01023ec
           path: oh-my-ai
       - uses: actions/setup-node@v4
         with:
