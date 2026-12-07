@@ -2,10 +2,10 @@
 
 | 항목 | 값 |
 | --- | --- |
-| status | Proposed |
+| status | Accepted |
 | predecessor | [ADR-0007](ADR-0007-current-openai-gpt-provider-target.md) (주제 무관, 번호 순서만) |
 | ADR namespace | shared-ai-architecture 로컬 (`ADR-000N`) |
-| decision posture | 설계 제안. 구현·문서 이동은 이 ADR 승인 후 별도 작업 |
+| decision posture | 승인됨 2026-12-07 (Owner). 구현·문서 이동은 별도 작업(§7 RPL-270~273) |
 | scope | 모든 제품의 설계 문서(docs 레포)·코드 레포·Jira·Owner 결정 동기화 방식 |
 | Jira | 상위 RPL-268, 이 작업 RPL-275 |
 
@@ -13,10 +13,11 @@
 
 ## 1. Status
 
-**Proposed.**
+**Accepted.** 승인일 2026-12-07, 승인자 Owner (이 세션 질문 박스 명시 승인, 결정 "ADR-0008 승인 반영").
 
-이 ADR은 방향만 제안한다. 코드 구현, 기존 문서 이동, 레포 이름 변경은 하지 않는다.
-승인 후 §7 순서로 구현한다.
+이 ADR은 채택된 방향만 정한다. 승인 범위는 ADR 채택이며, 제품별 위치 확정(§3.2 "후보")은 포함하지 않는다.
+코드 구현, 기존 문서 이동, 레포 이름 변경은 하지 않는다.
+구현은 §7 순서로 별도 작업에서 진행한다.
 
 ## 2. Context
 
