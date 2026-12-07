@@ -93,8 +93,8 @@
     {
       "id": "ADR-0009",
       "type": "adr",
-      "status": "draft",
-      "status_raw": "Proposed",
+      "status": "accepted",
+      "status_raw": "Accepted",
       "owner": null,
       "supersedes": [],
       "superseded_by": [],

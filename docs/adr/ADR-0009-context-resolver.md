@@ -2,7 +2,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| status | Proposed |
+| status | Accepted |
 | jira | RPL-307 (parent RPL-294) |
 | predecessor | [ADR-0003](ADR-0003-retrieval-knowledge-runtime-ownership-lifecycle.md) (제품 런타임 Retrieval 소유), [ADR-0008](ADR-0008-docs-repo-orchestration.md) (docs 레포 4칸 구조) |
 | ADR namespace | shared-ai-architecture 로컬 (`ADR-000N`) |
@@ -13,7 +13,7 @@
 
 ## 1. Status
 
-**Proposed.** 설계 초안이다. Owner 승인 전에는 구현하지 않는다.
+**Accepted.** 승인됨 2026-12-07 (Owner). 구현은 별도 티켓이며, 이 ADR은 설계만 확정하고 코드·DB는 바꾸지 않는다.
 이 ADR은 "무엇을 입력받아 무엇을 돌려주는지"와 "대체된 문서를 어떻게 다루는지"만 정한다.
 검색 방식, 구현 위치, manifest 스키마 확장은 후속 티켓으로 넘긴다.
 
@@ -61,13 +61,18 @@ resolve(
 )
 ```
 
+입력 데이터는 manifest와 원본 머리말이다. 생성기가 부분 대체 필드와 partial 표기를 manifest에 싣기 전까지는 원본 머리말을 함께 읽는다(§3.4, §6).
+
 ### 3.2 출력 계약
 
 ```json
 {
   "schema_version": 1,
-  "query": { "topic": "rpl-307 설계", "repos": ["shared-ai-architecture"] },
-  "coverage": { "shared-ai-architecture": { "state": "ok", "manifest_sha": "7685aa2" } },
+  "query": { "topic": "rpl-307 설계", "repos": ["shared-ai-architecture", "harness-foundation-docs"] },
+  "coverage": {
+    "shared-ai-architecture": { "state": "ok", "manifest_sha": "<origin/main 커밋 SHA>" },
+    "harness-foundation-docs": { "state": "ok", "manifest_sha": "4cc36cc" }
+  },
   "results": [
     {
       "repo": "shared-ai-architecture",
@@ -80,17 +85,26 @@ resolve(
       "effective_scope": null,
       "superseded_by": [],
       "matched": ["retrieval", "knowledge"]
-    }
-  ],
-  "excluded": [
+    },
     {
       "repo": "harness-foundation-docs",
       "id": "ADR-0012",
-      "reason": "superseded_scope_remaining_empty",
+      "path": "docs/adr/ADR-0012-shared-identity-commerce-boundary.md",
+      "type": "adr",
+      "status": "accepted",
+      "status_raw": "accepted",
+      "eligibility": "partial",
+      "effective_scope": [
+        "PlatformAccount와 Identity/Commerce 독립 경계 및 Commerce physicalization deferral",
+        "Shared Identity와 Shared Commerce의 독립 논리 경계",
+        "Shared Commerce physicalization deferral",
+        "V1 Local OSS 독립성과 물리화 Trigger 원칙"
+      ],
       "superseded_by": ["ADR-0017"],
-      "evidence": "superseded_by ADR-0017 (단일 대체자), remaining_valid_scope 없음"
+      "matched": ["identity"]
     }
   ],
+  "excluded": [],
   "warnings": [
     { "repo": "finance-harness-architecture", "code": "unmapped_status", "message": "status null: 불확실로 표시" }
   ],
@@ -98,6 +112,7 @@ resolve(
 }
 ```
 
+- 예시의 `excluded`가 비어 있는 이유: 현재 manifest에서 9번 규칙(전체 대체로 제외)에 해당하는 문서가 없다(수동 확인). ADR-0017은 10번으로 `uncertain`이다.
 - `eligibility`는 세 값 중 하나다. `effective`는 사용 가능, `partial`은 `effective_scope`만 사용 가능, `uncertain`은 사람이 확인 후 사용이다.
 - 결과에서 뺀 문서는 `excluded`에 이유·대체자·근거를 남긴다. 조용히 버리지 않는다.
 - `coverage`는 레포마다 상태를 보고한다. drift·manifest 없음·접근 불가로 레포가 빠지면 `note`의 문구가 출력에 함께 나간다. 빈 결과를 "해당 문서 없음"으로 읽지 않게 하기 위해서다.
@@ -138,7 +153,9 @@ resolve(
 
 - 범위는 **구조화 필드로만 읽는다.** 본문 문장을 파싱하지 않는다. 문장 파싱은 문구 한 글자에 따라 판정이 바뀌어 취약하다.
 - 9~11번은 기존 필드(`superseded_scope`·`remaining_valid_scope`)를 입력으로 쓴다. 새 필드를 만들지 않는다.
+- **리졸버 입력 (생성기 후속 변경 전까지).** manifest + 원본 머리말이다. `superseded_scope`·`remaining_valid_scope`는 manifest에 없으므로 원본 머리말에서 읽는다. `superseded_by`의 partial 표기(괄호 부가 설명)도 원본 머리말에서 읽는다.
 - 현재 데이터에 적용하면 다음과 같다(수동 확인, 생성기 미반영 상태).
+  - ADR-0012: 대체자 ADR-0017 1건 + remaining 4항목 → partial(11번). effective_scope에 4항목을 그대로 싣는다.
   - ADR-0014: 대체자 ADR-0017 1건 + remaining 3항목 → partial.
   - ADR-0013: 대체자 4건 → uncertain(7번).
   - ADR-0017: 대체자 ADR-0018 1건, remaining 비어 있는데 대체 표기에 `(partial: …)` → uncertain(10번). 범위 필드가 §7 일부만 대체한다고 하면서 remaining을 비운 모순이다.
@@ -184,6 +201,7 @@ resolve(
 ## 6. 범위 밖 · 후속
 
 - 개발 도구 전용이다. 제품 Retrieval이 쓰는 corpus 선택이 아니며, ADR-0003의 제품 런타임 소유를 바꾸지 않는다.
+- 생성기 후속 변경에 `superseded_by`의 partial 표기(괄호 부가 설명) 보존을 포함한다. 현재 `refsOf`가 이 표기를 버리므로, 그 전까지 리졸버는 원본 머리말을 함께 읽는다(§3.1).
 - 구현 위치: oh-my-ai `knowledge` 하위 명령 후보 (`ohmyai knowledge resolve`). 별도 구현 티켓.
 - 검색 방식: 키워드 기반으로 시작하고 임베딩은 필요가 확인되면 따로 판단한다. 별도 티켓.
 - 생성기 변경 (별도 티켓): `superseded_scope`·`remaining_valid_scope`를 manifest에 싣기, 순환 검사 추가, 레포 간 `repo-id:id` 참조 지원, `title` 또는 `keywords` 필드 추가.
@@ -196,13 +214,19 @@ resolve(
 
 1. **레포 목록 확정.** ADR-0008 연결표를 재사용할지.
    - 추천: 재사용한다. 대안 A·B보다 목록이 한 곳에 있다.
+   - 결정: 추천대로 승인(2026-12-07)
 2. **범위 필드 사용.** 새 필드를 만들지 않고, 기존 `superseded_scope`·`remaining_valid_scope`를 생성기가 manifest에 싣도록 후속 변경할지.
    - 추천: 예. 기존 필드를 쓰므로 docs 작성 규칙을 늘리지 않는다.
+   - 결정: 추천대로 승인(2026-12-07)
 3. **범위 필드 없는 단일 대체 문서.** 기본 제외하고 `excluded`에 노출할지.
    - 추천: 예. 제외 + 노출.
+   - 결정: 추천대로 승인(2026-12-07)
 4. **drift 레포.** 제외할지, `stale` 표시로 남길지.
    - 추천: 제외. fail-closed이며 출력 `note`로 빈 결과를 설명한다.
+   - 결정: 추천대로 승인(2026-12-07)
 5. **finance·carelog status 칸.** docs 레포 정비 티켓에서 채울지.
    - 추천: 예. status가 없으면 전부 `uncertain`이 되어 리졸버가 쓸모없어진다.
+   - 결정: 추천대로 승인(2026-12-07)
 6. **순환·모순·귀속 불명 문서.** 제외할지, `uncertain`으로 노출할지.
    - 추천: `uncertain`으로 노출. 숨기면 대체 판정 오류를 사람이 볼 수 없다.
+   - 결정: 추천대로 승인(2026-12-07)
