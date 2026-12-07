@@ -17,6 +17,8 @@
 이 ADR은 "무엇을 입력받아 무엇을 돌려주는지"와 "대체된 문서를 어떻게 다루는지"만 정한다.
 검색 방식, 구현 위치, manifest 스키마 확장은 후속 티켓으로 넘긴다.
 
+이 리졸버는 개발 하네스 전용 도구다. 제품 Retrieval이 쓰는 corpus를 고르는 기능이 아니다.
+
 ## 2. Context
 
 문제: AI 세션이 작업을 시작할 때 주제에 맞는 현재 기준 문서를 찾지 못한다.
@@ -26,7 +28,7 @@
 
 | 레포 | 문서 수 | status 상태 | 대체 관계 |
 | --- | --- | --- | --- |
-| harness-foundation-docs | 15 | accepted 12, draft 1(decision-log), null 2 | superseded_by 있는 항목 5건 |
+| harness-foundation-docs | 15 | accepted 12, draft 1(decision-log), null 2 | superseded_by 있는 항목 6건 (ADR-0012·0013·0014·0015·0017·0021) |
 | shared-ai-architecture | 8 | accepted 8 | 없음 |
 | finance-harness-architecture | 5 | 전부 null | 없음 |
 | carelog-architecture | 3 | 전부 null | 없음 |
@@ -34,12 +36,13 @@
 확인된 사실은 다음과 같다.
 
 - **superseded 상태가 manifest에 없다.** 대체된 문서도 `status`는 `accepted`로 남는다. 대체 여부는 `superseded_by` 배열로만 드러난다. "status가 superseded인 문서는 제외"라는 규칙만으로는 아무것도 걸러지지 않는다.
-- **부분 대체는 본문에만 있다.** foundation ADR-0013 본문의 `> **Partial supersession:**` 블록(§70, §74, §222)과 ADR-0012 §49가 범위를 설명한다. manifest에는 범위 필드가 없다.
-- **참조의 부가 설명이 버려진다.** `knowledge.mjs`의 `refsOf`는 참조 문자열의 앞 id 토큰만 남긴다. `ADR-0017 (partial; …)`처럼 적어도 manifest에는 `ADR-0017`만 남는다.
-- **`superseded_by` 계산 규칙.** 생성기는 `supersedes`에서 역방향으로 `superseded_by`를 계산한다. 중복 id, 없는 대상만 오류로 본다. 순환 참조는 검사하지 않는다.
+- **부분 대체 범위는 원본 머리말에 이미 있다.** foundation ADR-0012·0013·0014·0017·0021 머리말에 `superseded_scope`(대체된 범위)와 `remaining_valid_scope`(남은 유효 범위) 필드가 있다. 생성기(`knowledge.mjs`)가 이 두 필드를 manifest로 옮기지 않아 manifest에는 없다. 같은 내용이 본문 blockquote `> **Partial supersession:**`에도 중복되어 있다(ADR-0013 L70·L74·L222·L369, ADR-0012 L49, ADR-0014 L54).
+- **대체자 표기의 부가 설명이 버려진다.** `superseded_by` 항목 중 `ADR-0018 (partial: …)`처럼 부분 표기를 붙인 항목이 있다. `refsOf`는 앞 id 토큰만 남겨 partial 표기가 사라진다.
+- **`superseded_by` 계산 규칙.** 생성기는 `supersedes`에서 역방향으로 `superseded_by`를 계산한다. 중복 id, 없는 대상만 오류로 본다. 순환 참조는 검사하지 않는다(현재 manifest는 수동 확인 기준 순환 없음).
+- **레포 간 참조는 현재 깨진다.** `refsOf`의 정규식은 `:`에서 끊으므로 `repo-id:ADR-0003` 형식은 `repo-id`만 남고 `not in the manifest` 오류가 난다. 이번 단계는 레포 안 id만 쓴다.
 - **status 미매핑.** finance·carelog는 상태 칸이 없어 전부 `null`이다. foundation의 `in_review`(ADR-0022, ADR-0024)도 `null`로 떨어진다.
 - **drift 검사.** `knowledge check`는 manifest를 재생성해 현재 파일과 비교한다. 다르면 exit 1이다.
-- **id 충돌 위험.** 지금은 충돌이 없다. foundation은 `ADR-00NN`(11부터), shared는 `ADR-000N`, finance는 `ADR-00N`, carelog는 `ADR-CNN`을 쓴다. 번호 체계가 다르지만 전역 유일성은 보장되지 않는다.
+- **id 충돌 위험.** 지금은 레포 안에서만 번호를 쓰므로 실제 충돌은 없다. foundation은 `ADR-00NN`(11부터), shared는 `ADR-000N`, finance는 `ADR-00N`, carelog는 `ADR-CNN`을 쓴다. 레포를 넘는 전역 유일성은 보장되지 않는다.
 
 ## 3. Decision
 
@@ -64,13 +67,12 @@ resolve(
 {
   "schema_version": 1,
   "query": { "topic": "rpl-307 설계", "repos": ["shared-ai-architecture"] },
-  "coverage": { "shared-ai-architecture": { "state": "ok", "manifest_sha": "92c33c2" } },
+  "coverage": { "shared-ai-architecture": { "state": "ok", "manifest_sha": "7685aa2" } },
   "results": [
     {
-      "ref": "shared-ai-architecture:ADR-0003",
       "repo": "shared-ai-architecture",
-      "path": "docs/adr/ADR-0003-retrieval-knowledge-runtime-ownership-lifecycle.md",
       "id": "ADR-0003",
+      "path": "docs/adr/ADR-0003-retrieval-knowledge-runtime-ownership-lifecycle.md",
       "type": "adr",
       "status": "accepted",
       "status_raw": "Accepted",
@@ -81,19 +83,28 @@ resolve(
     }
   ],
   "excluded": [
-    { "ref": "harness-foundation-docs:ADR-0012", "reason": "superseded_unscoped", "superseded_by": ["harness-foundation-docs:ADR-0017"] }
+    {
+      "repo": "harness-foundation-docs",
+      "id": "ADR-0012",
+      "reason": "superseded_scope_remaining_empty",
+      "superseded_by": ["ADR-0017"],
+      "evidence": "superseded_by ADR-0017 (단일 대체자), remaining_valid_scope 없음"
+    }
   ],
   "warnings": [
     { "repo": "finance-harness-architecture", "code": "unmapped_status", "message": "status null: 불확실로 표시" }
-  ]
+  ],
+  "note": "결과 없음 ≠ 문서 없음. coverage.state가 ok가 아닌 레포의 문서는 확인되지 않았다."
 }
 ```
 
 - `eligibility`는 세 값 중 하나다. `effective`는 사용 가능, `partial`은 `effective_scope`만 사용 가능, `uncertain`은 사람이 확인 후 사용이다.
-- 결과에 쓰지 않은 문서는 `excluded`에 이유와 대체 문서를 남긴다. 조용히 버리지 않는다.
-- `coverage`는 레포마다 결과 상태를 보고한다. 일부 레포가 빠졌다면 성공으로 보이지 않게 한다.
+- 결과에서 뺀 문서는 `excluded`에 이유·대체자·근거를 남긴다. 조용히 버리지 않는다.
+- `coverage`는 레포마다 상태를 보고한다. drift·manifest 없음·접근 불가로 레포가 빠지면 `note`의 문구가 출력에 함께 나간다. 빈 결과를 "해당 문서 없음"으로 읽지 않게 하기 위해서다.
 
 ### 3.3 레포 간 조회
+
+**이번 단계는 레포 안의 id만 쓴다.** 레포 간 참조 표기 `repo-id:id`는 현재 생성기가 지원하지 않는다(§2). 출력은 `repo` 필드와 `id` 필드를 따로 둔다. 레포 간 `supersedes` 참조 지원은 §6 후속(생성기 변경)이다.
 
 **레포 등록 위치.**
 
@@ -103,39 +114,45 @@ resolve(
 - 버리는 것: 대안 A의 자동 발견 편의성. 레포 추가 빈도가 낮아 등록 파일 1개의 비용이 더 작다.
 - 의존성: ADR-0008 §3.1은 연결표를 "후보"로 둔다. 확정 전에는 이 계약의 레포 목록도 후보다.
 
-**읽기 기준.** 로컬 작업 트리가 아니라 `origin/<기본 브랜치>`의 `knowledge-manifest.json`을 `git show`로 읽는다. 로컬 클론이 오래되어도 결과가 옛 상태로 나오지 않게 한다. 결과에는 `manifest_sha`를 남긴다.
-
-**레포 간 id 충돌.** 참조 키는 `repo-id:id`다. 같은 id가 다른 레포에 있어도 충돌하지 않는다.
-
-- 레포 안에서의 유일성만 생성기가 검사한다. 레포를 넘는 `supersedes`는 반드시 `repo-id:id` 형식으로 쓴다.
-- foundation의 전역 번호와 shared의 로컬 번호는 같은 키 공간에 섞이지 않는다.
+**읽기 기준.** 로컬 작업 트리가 아니라 `origin/<기본 브랜치>`의 `knowledge-manifest.json`을 `git show`로 읽는다. 로컬 클론이 오래되어도 옛 상태가 나오지 않게 한다. 결과에는 `manifest_sha`를 남긴다.
 
 ### 3.4 선택 규칙
 
+**부분 범위의 판정 단위는 (대체 문서, 범위) 쌍이다.** 문서 X의 `superseded_scope`와 `remaining_valid_scope`는 X의 `superseded_by`가 정확히 1건일 때만 그 대체자에게 귀속된다. 대체자가 2건 이상이면 평면 범위 목록을 어느 대체자에게 줘야 할지 알 수 없다. ADR-0013이 그 예다(대체자 4건, 범위 목록 1개). 이 경우 `uncertain`이다.
+
 판정은 위에서 아래 순서로 한다.
 
-| 조건 | eligibility | 결과 포함 |
-| --- | --- | --- |
-| status `deprecated`, 또는 `retired` 매핑 | 제외 | `excluded` |
-| status `draft`(Proposed 포함) | draft | `include.draft=true`일 때만 |
-| status 없음(`null`) 또는 미매핑 | uncertain | 포함, 경고. 자동 인용 금지 |
-| `accepted`이고 `superseded_by` 비어 있음 | effective | 포함 |
-| `superseded_by` 있음, 범위 미선언 | 기본 제외 | `excluded`에 `superseded_unscoped`로 대체 문서 표시 |
-| `superseded_by` 있음, 구조화된 partial 범위 선언 | partial | 포함. `effective_scope`에 남은 범위 |
-| `superseded_by` 있음, 구조화된 full 범위 선언 | 제외 | `excluded` |
+| 순서 | 조건 | eligibility | 결과 처리 |
+| --- | --- | --- | --- |
+| 1 | `supersedes`·`superseded_by` 간선의 순환에 든 문서 | uncertain | 포함, 순환 경고. 자동 인용 금지 |
+| 2 | status `deprecated` 또는 `retired` 매핑 | 제외 | `excluded` |
+| 3 | status `superseded` (대체자가 비어 있어도) | 제외 | `excluded`, 근거 노출 |
+| 4 | status 없음(`null`) 또는 미매핑 | uncertain | 포함, 경고. 자동 인용 금지 |
+| 5 | status `draft`(Proposed 포함) | draft | `include.draft=true`일 때만 포함 |
+| 6 | `accepted`이고 `superseded_by` 비어 있음 | effective | 포함 |
+| 7 | `superseded_by` 2건 이상 | uncertain | 포함, "대체자별 범위 귀속 불가" 경고 |
+| 8 | `superseded_by` 1건, 범위 필드 없음 | 제외 | `excluded`, `superseded_unscoped`, 대체자 표시 |
+| 9 | `superseded_by` 1건, `remaining_valid_scope` 비어 있고 대체 표기에 partial 없음 | 제외 | `excluded`, 전체 대체 근거 노출 |
+| 10 | `superseded_by` 1건, `remaining_valid_scope` 비어 있는데 대체 표기에 partial 있음 | uncertain | 포함, "범위 필드 모순" 경고 |
+| 11 | `superseded_by` 1건, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 |
 
-- 부분 대체의 범위는 **구조화 필드로만 읽는다.** 본문 문장을 파싱하지 않는다. 문장 파싱은 문서 문구 한 글자에 따라 판정이 바뀌어 취약하다.
-- 구조화 필드(예: `supersedes_scope: [{id, scope: full|partial, remaining}]`)는 현재 스키마에 없다. 도입은 §6 후속이다.
-- 범위가 선언되지 않은 대체 문서를 기본 제외하는 것은 재현율 위험을 낳는다. 대신 `excluded`에 대체 문서와 이유를 남겨 AI나 사람이 되살릴 수 있게 한다.
+- 범위는 **구조화 필드로만 읽는다.** 본문 문장을 파싱하지 않는다. 문장 파싱은 문구 한 글자에 따라 판정이 바뀌어 취약하다.
+- 9~11번은 기존 필드(`superseded_scope`·`remaining_valid_scope`)를 입력으로 쓴다. 새 필드를 만들지 않는다.
+- 현재 데이터에 적용하면 다음과 같다(수동 확인, 생성기 미반영 상태).
+  - ADR-0014: 대체자 ADR-0017 1건 + remaining 3항목 → partial.
+  - ADR-0013: 대체자 4건 → uncertain(7번).
+  - ADR-0017: 대체자 ADR-0018 1건, remaining 비어 있는데 대체 표기에 `(partial: …)` → uncertain(10번). 범위 필드가 §7 일부만 대체한다고 하면서 remaining을 비운 모순이다.
+  - ADR-0021: 대체자 ADR-0023 1건, remaining 있음 → partial. 단 `superseded_scope` 문장 두 줄이 ADR-0013 §8을 가리켜 귀속이 불분명하다. docs 레포에서 확인이 필요하다(§7 항목 6으로 올린다).
+- 범위 필드가 없는 단일 대체 문서(8번)를 기본 제외하면 재현율이 떨어진다. 대신 `excluded`에 대체자와 근거를 남겨 되살릴 수 있게 한다.
 
 ### 3.5 실패 모드
 
 | 실패 | 동작 |
 | --- | --- |
-| manifest drift (`knowledge check` exit 1) | 그 레포를 제외하고 `coverage.state=drift` 경고. 옛 manifest로 대체 상태를 판정하면 대체된 문서가 살아날 수 있으므로 fail-closed로 한다. |
+| manifest drift (`knowledge check` exit 1) | 그 레포를 제외하고 `coverage.state=drift` 경고. 옛 manifest로 대체 상태를 판정하면 대체된 문서가 살아날 수 있으므로 fail-closed로 한다. 출력 `note` 문구 적용. |
 | manifest 없음 | 레포 제외, `manifest_missing`. 파일명 스캔으로 대신하지 않는다. 스캔은 대체 관계를 무시하므로 옛 문서를 되살린다. |
 | 없는 문서 (manifest 경로에 파일 없음) | 해당 항목 제외, `doc_missing`. 같은 상황은 drift로도 잡힌다. |
-| 순환 supersedes (A→B→A) | 순환에 든 문서 전부 `uncertain`, 경고. 현재 생성기는 순환을 검사하지 않는다(§6 후속). |
+| 순환 supersedes (A→B→A) | 순환에 든 문서 전부 `uncertain`, 경고(§3.4 1번). 현재 생성기는 순환을 검사하지 않는다(§6 후속). |
 | 레포 접근 불가 (fetch 실패, 인증) | 레포를 `coverage.state=unreachable`로 표시. `offline=true`면 로컬 `origin/*`을 쓰고 그 사실을 결과에 남긴다. |
 | 오래된 로컬 클론 | 질의 시 fetch한다. fetch가 실패하면 `stale_clone`과 로컬 SHA를 표시한다. 성공처럼 보이지 않게 한다. |
 | status 미매핑 | `uncertain`, `status_raw` 원문 보존 |
@@ -145,11 +162,13 @@ resolve(
 좋아지는 점:
 
 - 다음 세션이 대체된 문서를 근거로 쓰는 일이 줄어든다.
-- 제외 이유가 `excluded`에 남아 판단 근거를 추적할 수 있다.
+- 제외 이유와 대체자가 `excluded`에 남아 판단 근거를 추적할 수 있다.
+- 기존 머리말 필드를 그대로 쓰므로 docs 레포 작성 규칙을 새로 늘리지 않는다.
 
 숨은 비용:
 
-- 현재 manifest는 대체 범위를 담지 못한다. 구조화 필드를 넣으려면 docs 레포 작성 규칙과 생성기를 함께 바꿔야 한다(유지보수 결합).
+- 생성기가 `superseded_scope`·`remaining_valid_scope`를 manifest로 옮기도록 바꿔야 한다(유지보수 결합). 지금은 원본 필드가 있어도 manifest로는 보이지 않는다.
+- 두 필드의 작성 품질에 의존한다. ADR-0017처럼 범위와 remaining이 모순되거나 ADR-0021처럼 귀속이 불분명한 사례가 실제로 있다. 판정이 `uncertain`으로 떨어지는 이유다.
 - 연결표(§3.3)가 낡으면 잘못된 레포를 읽는다. ADR-0008 §3.1과 같은 위험이다.
 - 범위 미선언 대체를 기본 제외하면 일부 유효한 문서가 빠진다. `excluded` 노출로 완화하지만 완전히 없애지는 못한다.
 - `topic` 매칭은 manifest에 제목·키워드 필드가 없어 현재로선 제목을 따로 읽어야 한다(성능·정확도 비용).
@@ -157,33 +176,33 @@ resolve(
 ## 5. Alternatives
 
 - **manifest를 쓰지 않고 파일을 스캔한다.** 대체 관계를 잃는다. 기각.
-- **본문에서 Partial supersession 문장을 파싱한다.** 문장 한 글자에 따라 판정이 바뀐다. 기각.
+- **본문의 Partial supersession 문장을 파싱한다.** 문장 한 글자에 따라 판정이 바뀐다. 기각. 머리말 필드를 쓴다.
+- **새 `supersedes_scope` 필드를 도입한다.** 이미 같은 목적의 필드가 있어 중복이다. 기각.
 - **모든 대체 문서를 결과에 넣고 표시만 한다.** 노이즈가 커서 작업 시작 시 읽는 양이 늘어난다. 기각. 기본 제외 + `excluded` 노출을 택한다.
 - **drift가 있어도 옛 manifest로 계속 응답한다.** 빠른 응답을 얻지만 대체 판정이 틀릴 수 있다. 기각.
 
 ## 6. 범위 밖 · 후속
 
+- 개발 도구 전용이다. 제품 Retrieval이 쓰는 corpus 선택이 아니며, ADR-0003의 제품 런타임 소유를 바꾸지 않는다.
 - 구현 위치: oh-my-ai `knowledge` 하위 명령 후보 (`ohmyai knowledge resolve`). 별도 구현 티켓.
 - 검색 방식: 키워드 기반으로 시작하고 임베딩은 필요가 확인되면 따로 판단한다. 별도 티켓.
-- manifest 확장 (별도 티켓): `supersedes_scope` 구조화 필드, 순환 검사, `title` 또는 `keywords` 필드.
-- docs 레포 정비 (별도 티켓): finance·carelog 상태 칸 추가, foundation `in_review` 매핑 결정.
-- **이 ADR과 ADR-0003의 관계.** ADR-0003은 제품 런타임의 corpus 소유와 Retrieval 실행을 다룬다. 이 ADR은 하네스가 docs 레포를 읽는 개발 도구 계약이다. 제품 corpus·embedding·index·tenant 경계를 다루지 않으며 ADR-0003의 소유 결정을 바꾸지 않는다.
+- 생성기 변경 (별도 티켓): `superseded_scope`·`remaining_valid_scope`를 manifest에 싣기, 순환 검사 추가, 레포 간 `repo-id:id` 참조 지원, `title` 또는 `keywords` 필드 추가.
+- docs 레포 정비 (별도 티켓): finance·carelog 상태 칸 추가, foundation `in_review` 매핑 결정, ADR-0017 범위·remaining 모순과 ADR-0021 귀속 확인.
+- 이 ADR과 ADR-0003의 관계: ADR-0003은 제품 런타임의 corpus 소유와 Retrieval 실행을 다룬다. 이 ADR은 하네스가 docs 레포를 읽는 개발 도구 계약이다. 제품 corpus·embedding·index·tenant 경계를 다루지 않는다.
 
 ## 7. Trade-off, 추천, Owner 결정 필요 항목
 
-추천 요약:
+각 항목에 추천 1개를 둔다.
 
-- 레포 목록: ADR-0008 연결표 재사용 (대안 A·B보다 목록이 한 곳에 있다).
-- 부분 대체: 구조화 필드로 선언, 본문 파싱 금지.
-- 범위 미선언 대체: 기본 제외 + `excluded` 노출.
-- drift 레포: 제외 (fail-closed).
-- status 없음: `uncertain` 표시, 자동 인용 금지.
-- 검색: 키워드 시작, 임베딩은 별도 판단.
-
-Owner 결정 필요:
-
-1. 레포 목록을 ADR-0008 연결표로 확정할지 (ADR-0008 §8과 같은 결정).
-2. `supersedes_scope` 구조화 필드를 docs 레포 작성 규칙에 넣을지.
-3. 범위 미선언 대체 문서를 기본 제외할지 (추천: 제외 + 노출).
-4. drift 레포를 제외할지, `stale` 표시로 남길지 (추천: 제외).
-5. finance·carelog의 status 칸을 docs 레포 정비 티켓에서 채울지.
+1. **레포 목록 확정.** ADR-0008 연결표를 재사용할지.
+   - 추천: 재사용한다. 대안 A·B보다 목록이 한 곳에 있다.
+2. **범위 필드 사용.** 새 필드를 만들지 않고, 기존 `superseded_scope`·`remaining_valid_scope`를 생성기가 manifest에 싣도록 후속 변경할지.
+   - 추천: 예. 기존 필드를 쓰므로 docs 작성 규칙을 늘리지 않는다.
+3. **범위 필드 없는 단일 대체 문서.** 기본 제외하고 `excluded`에 노출할지.
+   - 추천: 예. 제외 + 노출.
+4. **drift 레포.** 제외할지, `stale` 표시로 남길지.
+   - 추천: 제외. fail-closed이며 출력 `note`로 빈 결과를 설명한다.
+5. **finance·carelog status 칸.** docs 레포 정비 티켓에서 채울지.
+   - 추천: 예. status가 없으면 전부 `uncertain`이 되어 리졸버가 쓸모없어진다.
+6. **순환·모순·귀속 불명 문서.** 제외할지, `uncertain`으로 노출할지.
+   - 추천: `uncertain`으로 노출. 숨기면 대체 판정 오류를 사람이 볼 수 없다.
