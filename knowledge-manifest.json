@@ -89,6 +89,17 @@
       "superseded_by": [],
       "path": "docs/adr/ADR-0008-docs-repo-orchestration.md",
       "id_source": "filename"
+    },
+    {
+      "id": "ADR-0009",
+      "type": "adr",
+      "status": "draft",
+      "status_raw": "Proposed",
+      "owner": null,
+      "supersedes": [],
+      "superseded_by": [],
+      "path": "docs/adr/ADR-0009-context-resolver.md",
+      "id_source": "filename"
     }
   ]
 }
