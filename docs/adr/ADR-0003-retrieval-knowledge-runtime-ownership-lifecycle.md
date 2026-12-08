@@ -411,3 +411,24 @@ RPL-103으로 명시적으로 deferred한다.
 - `carelog-architecture/contracts/authenticated-carelog-context.md`
 - `carelog-architecture/contracts/customer-ownership.md`
 - `carelog-architecture/contracts/customer-event-lifecycle.md`
+
+## 22. 개정 (2026-12-08, RPL-357): 유효성 판정의 의미 소유와 구현 위치
+
+- 승인: Owner 2026-12-08 (RPL-357). §1~§21은 바꾸지 않는다. 이 절은 하네스 문서 선택 도구의 판정 소유만 명시한다.
+- 근거 설계: [oh-my-ai `docs/architecture/knowledge-mcp-tools.md` §8-6·§9 1단계](https://github.com/ranikun-labs/oh-my-ai/blob/master/docs/architecture/knowledge-mcp-tools.md) (Draft).
+
+### 22.1 결정
+
+1. **판정의 의미는 Product/Domain이 소유한다.** 유효 시점(effective-time)과 유효성(validity) 판정이 무엇을 뜻하는지(현재 유효로 볼 기준, 대체·부분 대체·초안의 취급, 판정 결과의 해석)는 §3·§5에 따라 Product/Domain 결정이다. 의미를 바꾸려면 Product/Domain 결정이 먼저 필요하다.
+2. **판정 구현은 한 곳이다.** oh-my-ai `scripts/lib/knowledge-core.mjs`의 `judge`(문서 1건)와 `judgeSnapshot`(레포 스냅샷)이 유일한 구현이다. 로컬 CLI와 서버가 이 코드를 함께 쓴다.
+3. **코드 이전은 Shared AI 구현이다.** 판정 코드를 옮기거나 파일 구조를 바꾸는 일은 의미 결정 없이 Shared AI가 한다. 판정 결과가 달라지면 구현 변경이 아니라 의미 변경으로 보고 1번을 먼저 거친다.
+
+### 22.2 범위 경계
+
+- 이 판정은 하네스(개발 도구)가 docs 레포의 정본·ADR·결정 중 현재 유효한 것을 고르는 데 쓴다([ADR-0009](ADR-0009-context-resolver.md) §6). 제품 Retrieval의 corpus 선택, projection, 제품 런타임 실행은 바꾸지 않는다(§4·§5 유지).
+- 제품 Product 판정(Finance·Carelog)은 이 코드의 결과를 자동으로 상속하지 않는다. 각 제품이 자기 의미를 따로 정한다.
+
+### 22.3 숨은 비용
+
+- 의미 소유자(Product/Domain)와 구현 위치(Shared AI 코드)가 다르다. 판정 코드가 한 곳이라 CLI와 서버의 결과가 갈라지지 않는 장점이 있다.
+- 반대로 의미 변경이 승인 없이 코드 변경으로 들어가면 구현 PR 검사에서 잡히지 않는다. 판정 로직을 바꾸는 PR은 의미 승인 근거(Product/Domain 결정 링크)를 PR 본문에 적는다.
