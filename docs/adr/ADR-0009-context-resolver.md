@@ -72,12 +72,13 @@ resolve(
 
 - 헤딩은 매칭에만 쓴다. 응답(§3.2)에는 싣지 않는다. 응답 스키마와 manifest 스키마는 바꾸지 않는다.
 - 헤딩은 판정기가 제목을 얻으려고 이미 읽는 문서 본문에서 뽑는다. 추가 파일 읽기는 없다.
-- 헤딩은 후보를 올리는 데만 쓴다. §3.4 판정 규칙 1~13은 바뀌지 않는다. eligibility는 헤딩으로 정하지 않는다.
-- **단어 경계 (개정 2026-12-08, RPL-418).** 영문·숫자(ASCII) 키워드는 토큰 경계에서만 일치한다. 앞뒤가 문자열 끝이거나 영숫자가 아니어야 한다. 키워드 뒤의 영어 굴절 접미사 `s`·`es`·`d`·`ed`·`r`·`er`·`ing`은 허용한다(예: `resolve`→`resolver`). 예: `auth`는 "Authority"에 일치하지 않는다(오탐 제거). 비ASCII 키워드(한국어 등)는 조사가 붙으므로 기존 부분 일치를 유지한다. ADR ID(`ADR-0013`)는 하이픈이 경계이므로 그대로 동작한다.
-- **후보 발견과 Context 로딩은 다르다 (개정 2026-12-08, RPL-418).** 매칭은 넓게 하고, 읽는 양은 소비자(knowledge-resolve 스킬)가 줄인다. 응답 스키마는 바꾸지 않는다. 소비자는 다음 기준으로 읽는다.
-  - 키워드가 문서 `id`·`path`·제목(문서 첫 H1)·`effective_scope`에 있으면 문서 본문 전체를 읽는다.
-  - 키워드가 본문 H1~H3 소제목에만 있으면 그 소제목 절만 읽는다.
-  - 응답에는 `title` 필드가 없으므로 제목 일치 여부는 문서 첫 H1로 판단한다.
+- 헤딩은 후보를 올리는 데만 쓴다. §3.4 판정 규칙 1~14는 헤딩으로 바뀌지 않는다. eligibility는 헤딩으로 정하지 않는다.
+- **일치 방식 (Owner 결정 2026-12-08, RPL-418).** id·경로·제목·`superseded_scope`·`remaining_valid_scope`는 기존대로 대소문자 무시 부분 일치다. 회귀를 막기 위해 바꾸지 않는다.
+- **소제목 단어 경계 (Owner 결정 2026-12-08, RPL-418).** 본문 소제목(헤딩)의 영문·숫자 키워드는 토큰 경계에서만 일치한다. 앞뒤가 문자열 끝이거나 영숫자가 아니어야 한다. 키워드 뒤의 영어 굴절 접미사 `s`·`es`·`d`·`ed`·`r`·`er`·`ing`은 허용한다(예: `resolve`→`resolver`). 예: 소제목 "Authority"에는 `auth`가 일치하지 않는다. 비ASCII 키워드(한국어 등)는 조사가 붙으므로 소제목에서도 부분 일치다. ADR ID(`ADR-0013`)는 하이픈이 경계이므로 그대로 동작한다.
+- **후보 발견과 Context 로딩은 다르다 (개정 2026-12-08, RPL-418).** 매칭은 넓게 하고, 읽는 양은 소비자(knowledge-resolve 스킬)가 줄인다. 응답 스키마는 바꾸지 않는다. 소비자는 응답의 `id`·`title`·`effective_scope` 중 어디서 키워드가 맞는지로 읽는 범위를 정한다.
+  - 키워드가 `id`·`title`·`effective_scope`에 맞으면 문서 본문 전체를 읽는다.
+  - 키워드가 소제목에만 맞으면 그 소제목 절만 읽는다.
+  - 짧은 약어(`auth` 등)는 소제목에서 놓치기 쉽다. 구체 키워드(`authentication`·`authorization`)를 쓴다.
 - 한계: 헤딩에 없는 본문 주제와 한국어·영어 동의어(예: "인증"과 "identity")는 여전히 놓친다. 별칭 필드는 manifest 스키마 변경이 필요해 이번 개정에서 보류한다. 숨은 비용은 헤딩 품질에 따른 재현율 편차다.
 - 따라서 `topic` 결과가 비었거나 적어도 "관련 문서 없음"으로 읽지 않는다(§3.2 `note`와 같은 원칙).
 
@@ -95,6 +96,7 @@ resolve(
     {
       "repo": "shared-ai-architecture",
       "id": "ADR-0003",
+      "title": "Retrieval 지식 런타임의 소유와 생명주기",
       "path": "docs/adr/ADR-0003-retrieval-knowledge-runtime-ownership-lifecycle.md",
       "type": "adr",
       "status": "accepted",
@@ -107,6 +109,7 @@ resolve(
     {
       "repo": "harness-foundation-docs",
       "id": "ADR-0012",
+      "title": "Shared Identity와 Commerce 경계",
       "path": "docs/adr/ADR-0012-shared-identity-commerce-boundary.md",
       "type": "adr",
       "status": "accepted",
@@ -130,7 +133,7 @@ resolve(
 }
 ```
 
-- 예시의 `excluded`가 비어 있는 이유: 현재 manifest에서 11번 규칙(전체 대체로 제외)에 해당하는 문서가 없다(수동 확인). ADR-0017은 12번으로 `uncertain`이다.
+- 예시의 `excluded`가 비어 있는 이유: 현재 manifest에서 12번 규칙(전체 대체로 제외)에 해당하는 문서가 없다(수동 확인). ADR-0017은 13번으로 `uncertain`이다.
 - `eligibility`는 세 값 중 하나다. `effective`는 사용 가능, `partial`은 `effective_scope`만 사용 가능, `uncertain`은 사람이 확인 후 사용이다.
 - 결과에서 뺀 문서는 `excluded`에 이유·대체자·근거를 남긴다. 조용히 버리지 않는다.
 - `coverage`는 레포마다 상태를 보고한다. drift·manifest 없음·접근 불가로 레포가 빠지면 `note`의 문구가 출력에 함께 나간다. 빈 결과를 "해당 문서 없음"으로 읽지 않게 하기 위해서다.
@@ -151,40 +154,43 @@ resolve(
 
 ### 3.4 선택 규칙
 
-**부분 범위의 판정 단위는 (대체 문서, 범위) 쌍이다.** 문서 X의 `superseded_scope`와 `remaining_valid_scope`는 X의 `superseded_by`가 정확히 1건일 때만 그 대체자에게 귀속된다. 대체자가 2건 이상이면 평면 범위 목록을 어느 대체자에게 줘야 할지 알 수 없다. ~~ADR-0013이 그 예다(대체자 4건, 범위 목록 1개). 이 경우 `uncertain`이다.~~ (개정 2026-12-08, RPL-357) 대체자 2건 이상이어도 **모든** 대체자 표기가 `partial`이면 남은 범위는 모든 대체자에 걸쳐 일부만 대체된 문서 자신의 유효 범위이므로 귀속 문제가 없다. 이때 `partial`로 판정한다(규칙 7). 대체자 중 `partial` 표기가 없는 것이 하나라도 있으면 `uncertain`이다(규칙 9). ADR-0013(대체자 4건, 범위 목록 1개)도 이 기준을 따른다. 즉 모든 대체자에 partial 표기가 있으면 partial, 없으면 uncertain이다.
+**부분 범위의 판정 단위는 (대체 문서, 범위) 쌍이다.** 문서 X의 `superseded_scope`와 `remaining_valid_scope`는 X의 `superseded_by`가 정확히 1건일 때만 그 대체자에게 귀속된다. 대체자가 2건 이상이면 평면 범위 목록을 어느 대체자에게 줘야 할지 알 수 없다. ~~ADR-0013이 그 예다(대체자 4건, 범위 목록 1개). 이 경우 `uncertain`이다.~~ (개정 2026-12-08, RPL-357) 대체자 2건 이상이어도 **모든** 대체자 표기가 `partial`이면 남은 범위는 모든 대체자에 걸쳐 일부만 대체된 문서 자신의 유효 범위이므로 귀속 문제가 없다. 이때 `partial`로 판정한다(규칙 8). 대체자 중 `partial` 표기가 없는 것이 하나라도 있으면 `uncertain`이다(규칙 10). ADR-0013(대체자 4건, 범위 목록 1개)도 이 기준을 따른다. 즉 모든 대체자에 partial 표기가 있으면 partial, 없으면 uncertain이다.
 
 판정은 위에서 아래 순서로 한다.
 
 | 순서 | 조건 | eligibility | 결과 처리 |
 | --- | --- | --- | --- |
 | 1 | `supersedes`·`superseded_by` 간선의 순환에 든 문서 | uncertain | 포함, 순환 경고. 자동 인용 금지 |
-| 2 | status `deprecated` 또는 `retired` 매핑 | 제외 | `excluded` |
-| 3 | status `superseded` (대체자가 비어 있어도) | 제외 | `excluded`, 근거 노출 |
-| 4 | status 없음(`null`) 또는 미매핑 | uncertain | 포함, 경고. 자동 인용 금지 |
-| 5 | status `draft`(Proposed 포함) | draft | `include.draft=true`일 때만 포함 |
-| 6 | `accepted`이고 `superseded_by` 비어 있음 | effective | 포함 |
-| 7 | `superseded_by` 2건 이상, **모든** 대체자 표기가 partial, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 (개정 2026-12-08, RPL-357: 기존 7번 중 이 경우를 분리) |
-| 8 | `superseded_by` 2건 이상, **모든** 대체자 표기가 partial, `remaining_valid_scope` 비어 있음 | uncertain | 포함, "범위 필드 모순"(`scope_field_conflict`) 경고 (개정 2026-12-08, RPL-357: 신설) |
-| 9 | `superseded_by` 2건 이상, 대체자 중 partial 표기가 없는 것이 하나라도 있음 | uncertain | 포함, "대체자별 범위 귀속 불가"(`multiple_superseders`) 경고 (기존 7번의 나머지 경우) |
-| 10 | `superseded_by` 1건, 범위 필드 없음 | 제외 | `excluded`, `superseded_unscoped`, 대체자 표시 |
-| 11 | `superseded_by` 1건, `remaining_valid_scope` 비어 있고 대체 표기에 partial 없음 | 제외 | `excluded`, 전체 대체 근거 노출 |
-| 12 | `superseded_by` 1건, `remaining_valid_scope` 비어 있는데 대체 표기에 partial 있음 | uncertain | 포함, "범위 필드 모순" 경고 |
-| 13 | `superseded_by` 1건, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 |
+| 2 | `superseded_by` 값을 하나라도 해석하지 못함(§3.6) | uncertain | 포함, 사유 `unparsed_relation`, 원문은 manifest 경고. 자동 인용 금지 (개정 2026-12-08, RPL-418: 신설) |
+| 3 | status `deprecated` 또는 `retired` 매핑 | 제외 | `excluded` |
+| 4 | status `superseded` (대체자가 비어 있어도) | 제외 | `excluded`, 근거 노출 |
+| 5 | status 없음(`null`) 또는 미매핑 | uncertain | 포함, 경고. 자동 인용 금지 |
+| 6 | status `draft`(Proposed 포함) | draft | `include.draft=true`일 때만 포함 |
+| 7 | `accepted`이고 `superseded_by` 비어 있음 | effective | 포함 |
+| 8 | `superseded_by` 2건 이상, **모든** 대체자 표기가 partial, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 (개정 2026-12-08, RPL-357: 기존 7번 중 이 경우를 분리) |
+| 9 | `superseded_by` 2건 이상, **모든** 대체자 표기가 partial, `remaining_valid_scope` 비어 있음 | uncertain | 포함, "범위 필드 모순"(`scope_field_conflict`) 경고 (개정 2026-12-08, RPL-357: 신설) |
+| 10 | `superseded_by` 2건 이상, 대체자 중 partial 표기가 없는 것이 하나라도 있음 | uncertain | 포함, "대체자별 범위 귀속 불가"(`multiple_superseders`) 경고 (기존 7번의 나머지 경우) |
+| 11 | `superseded_by` 1건, 범위 필드 없음 | 제외 | `excluded`, `superseded_unscoped`, 대체자 표시 |
+| 12 | `superseded_by` 1건, `remaining_valid_scope` 비어 있고 대체 표기에 partial 없음 | 제외 | `excluded`, 전체 대체 근거 노출 |
+| 13 | `superseded_by` 1건, `remaining_valid_scope` 비어 있는데 대체 표기에 partial 있음 | uncertain | 포함, "범위 필드 모순" 경고 |
+| 14 | `superseded_by` 1건, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 |
 
-- 행 번호는 개정으로 바뀌었다. 기존 8~11번은 10~13번이 된다. 판정 순서는 위에서 아래다.
+- 행 번호는 개정으로 바뀌었다. 2번(RPL-418, 2026-12-08)이 추가되어 기존 2~13번은 3~14번이 된다. 표 안의 "기존 N번" 표기는 당시 번호다.
+- 2번을 cycle(1번) 뒤, status 규칙 앞에 둔다. 해석 못 한 값은 대체 그래프에서 빠져 순환을 볼 수 없고, 관계를 읽지 못한 문서는 status와 무관하게 자동 인용하지 않기 위해서다.
+- `supersedes` 값의 해석 실패는 2번으로 판정하지 않는다. 그 값이 가리키는 대체당한 문서를 특정할 수 없어 대상 문서의 판정을 바꿀 수 없다. 경고만 남긴다(§3.6).
 - **partial 표기**는 대체되는 문서의 `superseded_by` 항목 표기(`superseded_by_notes[대체자]`) 또는 대체자의 `supersedes` 항목 표기(`supersedes_notes[문서]`)가 `partial`로 시작하는 것이다(개정 2026-12-08, RPL-357).
-- 7번이 `partial`로 판정한 문서의 `effective_scope`는 그 문서의 `remaining_valid_scope`다. 대체자별로 나누지 않는다. 대체자가 모두 일부만 대체하므로 남은 범위가 한 묶음으로 유효하다.
+- 8번이 `partial`로 판정한 문서의 `effective_scope`는 그 문서의 `remaining_valid_scope`다. 대체자별로 나누지 않는다. 대체자가 모두 일부만 대체하므로 남은 범위가 한 묶음으로 유효하다.
 
 - 범위는 **구조화 필드로만 읽는다.** 본문 문장을 파싱하지 않는다. 문장 파싱은 문구 한 글자에 따라 판정이 바뀌어 취약하다.
-- 7~9번과 11~13번은 기존 필드(`superseded_scope`·`remaining_valid_scope`)와 partial 표기를 입력으로 쓴다. 새 필드를 만들지 않는다.
+- 8~10번과 12~14번은 기존 필드(`superseded_scope`·`remaining_valid_scope`)와 partial 표기를 입력으로 쓴다. 새 필드를 만들지 않는다.
 - **리졸버 입력 (생성기 후속 변경 전까지).** manifest + 원본 머리말이다. `superseded_scope`·`remaining_valid_scope`는 manifest에 없으므로 원본 머리말에서 읽는다. `superseded_by`의 partial 표기(괄호 부가 설명)도 원본 머리말에서 읽는다.
 - 현재 데이터에 적용하면 다음과 같다(수동 확인, 생성기 미반영 상태).
-  - ADR-0012: 대체자 ADR-0017 1건 + remaining 4항목 → partial(13번). effective_scope에 4항목을 그대로 싣는다.
+  - ADR-0012: 대체자 ADR-0017 1건 + remaining 4항목 → partial(14번). effective_scope에 4항목을 그대로 싣는다.
   - ADR-0014: 대체자 ADR-0017 1건 + remaining 3항목 → partial.
-  - ADR-0013: 대체자 4건 → 모든 대체자 표기가 partial이면 partial(7번), 하나라도 없으면 uncertain(9번). 4건의 표기 상태는 이 개정에서 확인하지 않았다(UNKNOWN, docs 레포 원본 확인 필요).
-  - ADR-0017: 대체자 ADR-0018 1건, remaining 비어 있는데 대체 표기에 `(partial: …)` → uncertain(12번). 범위 필드가 §7 일부만 대체한다고 하면서 remaining을 비운 모순이다.
+  - ADR-0013: 대체자 4건 → 모든 대체자 표기가 partial이면 partial(8번), 하나라도 없으면 uncertain(10번). 4건의 표기 상태는 이 개정에서 확인하지 않았다(UNKNOWN, docs 레포 원본 확인 필요).
+  - ADR-0017: 대체자 ADR-0018 1건, remaining 비어 있는데 대체 표기에 `(partial: …)` → uncertain(13번). 범위 필드가 §7 일부만 대체한다고 하면서 remaining을 비운 모순이다.
   - ADR-0021: 대체자 ADR-0023 1건, remaining 있음 → partial. 단 `superseded_scope` 문장 두 줄이 ADR-0013 §8을 가리켜 귀속이 불분명하다. docs 레포에서 확인이 필요하다(§7 항목 6으로 올린다).
-- 범위 필드가 없는 단일 대체 문서(10번)를 기본 제외하면 재현율이 떨어진다. 대신 `excluded`에 대체자와 근거를 남겨 되살릴 수 있게 한다.
+- 범위 필드가 없는 단일 대체 문서(11번)를 기본 제외하면 재현율이 떨어진다. 대신 `excluded`에 대체자와 근거를 남겨 되살릴 수 있게 한다.
 
 ### 3.5 실패 모드
 
@@ -211,8 +217,10 @@ manifest의 관계 값(`supersedes`·`superseded_by` 항목)은 다음 표기를
 
 - `[[ID|별칭]]`, `[[ID#제목]]`, 그 밖의 Obsidian 문법(임베드 `![[…]]` 등)은 지원하지 않는다.
 - 형식이 맞지 않거나 ID를 뽑지 못한 값은 버리지 않는다. 기존 경고 체계(`manifest_warning`)로 값과 사유를 명시한다.
+- 해석하지 못한 `superseded_by` 값이 하나라도 있으면 그 문서를 `uncertain`(사유 `unparsed_relation`)으로 판정한다(§3.4 2번). 대체 관계를 알 수 없는 문서를 자동 인용하지 않기 위해서다.
+- 해석하지 못한 `supersedes` 값은 판정을 바꾸지 않고 경고만 남긴다. 그 값이 가리키는 대체당한 문서를 특정할 수 없기 때문이다(숨은 비용: 그 문서는 여전히 유효로 보일 수 있다. §4 참고).
 - 존재하지 않는 ID는 기존 검사(`not in the manifest` 오류)를 그대로 따른다.
-- 이 규칙은 값 정규화만 바꾼다. 판정 규칙 §3.4는 바뀌지 않는다.
+- 이 규칙의 판정 변경은 `superseded_by` 해석 실패에 한정한다(§3.4 2번). 나머지 판정 규칙은 바뀌지 않는다.
 
 ## 4. Consequences
 
@@ -228,6 +236,7 @@ manifest의 관계 값(`supersedes`·`superseded_by` 항목)은 다음 표기를
 - 두 필드의 작성 품질에 의존한다. ADR-0017처럼 범위와 remaining이 모순되거나 ADR-0021처럼 귀속이 불분명한 사례가 실제로 있다. 판정이 `uncertain`으로 떨어지는 이유다.
 - 연결표(§3.3)가 낡으면 잘못된 레포를 읽는다. ADR-0008 §3.1과 같은 위험이다.
 - 범위 미선언 대체를 기본 제외하면 일부 유효한 문서가 빠진다. `excluded` 노출로 완화하지만 완전히 없애지는 못한다.
+- 해석 못 한 `supersedes` 값이 가리키는 문서는 대체 표시가 없어 유효로 보일 수 있다. 경고(`manifest_warning`)로만 드러난다. 대상을 특정할 수 없어서다.
 - `topic` 매칭은 manifest에 제목·키워드 필드가 없어, 제목과 헤딩을 판정기가 이미 읽는 본문에서 얻는다(추가 파일 읽기 없음, §3.1). 헤딩 품질에 따라 재현율이 흔들린다.
 
 ## 5. Alternatives
@@ -300,4 +309,4 @@ manifest의 관계 값(`supersedes`·`superseded_by` 항목)은 다음 표기를
 
 ### 8.3 바뀌지 않는 것
 
-- §3.4 선택 규칙 1~13, §3.2 출력의 기본 구조, §6 범위(개발 도구, 제품 Retrieval 아님)는 서버에도 그대로 적용한다.
+- §3.4 선택 규칙 1~14, §3.2 출력의 기본 구조, §6 범위(개발 도구, 제품 Retrieval 아님)는 서버에도 그대로 적용한다.
