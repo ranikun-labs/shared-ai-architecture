@@ -24,7 +24,7 @@ jobs:
           repository: ranikun-labs/oh-my-ai
           # RPL-321: 도구 변경이 이 레포 검사에 바로 번지지 않게 검수된 oh-my-ai 커밋으로 고정한다(태그는 옮겨질 수 있어 SHA 사용).
           # 올리는 법: 새 SHA의 oh-my-ai로 `node <oh-my-ai>/scripts/oh-my-ai.mjs knowledge manifest . --apply` 실행 → check PASS 확인 → knowledge-manifest.json과 이 ref를 한 PR에서 함께 바꾼다.
-          ref: 8465e33d525cad3d84e1a7a40659ee217b4a499b
+          ref: f0713031ee2c5b48fd7bd0c7f82fa51e45cedaf9
           path: oh-my-ai
       - uses: actions/setup-node@v4
         with:
