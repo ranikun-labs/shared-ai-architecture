@@ -230,3 +230,34 @@ resolve(
 6. **순환·모순·귀속 불명 문서.** 제외할지, `uncertain`으로 노출할지.
    - 추천: `uncertain`으로 노출. 숨기면 대체 판정 오류를 사람이 볼 수 없다.
    - 결정: 추천대로 승인(2026-12-07)
+
+## 8. 개정 (2026-12-08, RPL-357): 서버 경로
+
+- 승인: Owner 2026-12-08 (RPL-357). 원래 결정(§1~§7)은 바꾸지 않는다. 이 절은 원격 MCP 도구 `knowledge_resolve`(서버 경로)에만 덧붙인다.
+- CLI(`ohmyai knowledge resolve`)는 §3.1·§3.5를 그대로 따른다. `offline` 입력과 로컬 `origin/*` 기준도 CLI에만 남는다.
+- 근거 설계: [oh-my-ai `docs/architecture/knowledge-mcp-tools.md` §5.0·§7·§8-6·7](https://github.com/ranikun-labs/oh-my-ai/blob/master/docs/architecture/knowledge-mcp-tools.md) (Draft). 구현 상태는 그 문서 §9를 따른다.
+
+### 8.1 입력과 읽기 기준 (서버)
+
+- 서버 도구 입력에서 `offline`을 뺀다. 서버에는 로컬 클론이 없어서 로컬 기준 입력이 의미가 없다.
+- 서버는 GitHub에서 읽는다. 호출을 시작할 때 레포의 기본 브랜치 HEAD SHA를 하나 확정하고, manifest와 문서를 모두 그 SHA에서 읽는다. 한 호출 안에서 서로 다른 시점의 파일이 섞이지 않게 하기 위함이다.
+- 읽기 전용이다. 서버 경로는 파일·브랜치·PR을 바꾸지 않는다. 쓰기 도구 `knowledge_init`은 이 ADR 범위 밖이며 별도 승인을 받는다.
+- 숨은 비용: 호출마다 GitHub를 읽으므로 지연과 rate limit이 생긴다. 대신 오래된 로컬 클론이 옛 상태를 내놓는 문제가 없다.
+
+### 8.2 실패 규칙: fail-closed (서버)
+
+원칙: **"결과가 없음"은 "문서가 없음"이 아니다.** 레포를 읽지 못했거나 검증하지 못했으면 추측으로 판정하지 않는다.
+
+- 레포마다 `coverage.state`를 보고한다. 값은 `ok`, `manifest_missing`, `structure_error`, `drift`, `unreachable`이다.
+- 상세 사유는 oh-my-ai `scripts/lib/knowledge-github.mjs`의 `GITHUB_REASONS` 코드로 남기고, 상태는 그 코드의 `state`를 따른다.
+  - `unreachable`: `github_unauthorized`(401), `github_forbidden`(403), `github_rate_limited`(429·한도), `github_not_found`(404), `github_unavailable`(5xx), `github_unexpected`, `network_error`, `timeout`
+  - `structure_error`: `unsupported_remote`, `tree_truncated`, `gitignore_unsupported`, `nested_gitignore`, `too_large`, `internal_error`
+  - `drift`, `manifest_missing`: §3.5과 같다.
+- 실패한 레포의 문서는 결과에서 뺀다. 경고에 상태와 사유를 남긴다. 다른 레포는 계속 읽는다. 한 레포 실패가 전체 실패가 되지 않는다.
+- 모든 레포가 실패하면 "결과 없음"으로 끝내지 않고, 레포를 읽지 못했다는 사실을 `note`에 명시한다.
+- rate limit은 재시도 시각을 경고에 남긴다. 자동 재시도는 1회 이내다.
+- 출력 계약의 정본은 oh-my-ai `contracts/knowledge-resolve.schema.json`(tool_schema_version 1)이다. 이 ADR의 §3.2는 그 계약과 맞춘다.
+
+### 8.3 바뀌지 않는 것
+
+- §3.4 선택 규칙 1~11, §3.2 출력의 기본 구조, §6 범위(개발 도구, 제품 Retrieval 아님)는 서버에도 그대로 적용한다.
