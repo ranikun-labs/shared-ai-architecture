@@ -112,7 +112,7 @@ resolve(
 }
 ```
 
-- 예시의 `excluded`가 비어 있는 이유: 현재 manifest에서 9번 규칙(전체 대체로 제외)에 해당하는 문서가 없다(수동 확인). ADR-0017은 10번으로 `uncertain`이다.
+- 예시의 `excluded`가 비어 있는 이유: 현재 manifest에서 11번 규칙(전체 대체로 제외)에 해당하는 문서가 없다(수동 확인). ADR-0017은 12번으로 `uncertain`이다.
 - `eligibility`는 세 값 중 하나다. `effective`는 사용 가능, `partial`은 `effective_scope`만 사용 가능, `uncertain`은 사람이 확인 후 사용이다.
 - 결과에서 뺀 문서는 `excluded`에 이유·대체자·근거를 남긴다. 조용히 버리지 않는다.
 - `coverage`는 레포마다 상태를 보고한다. drift·manifest 없음·접근 불가로 레포가 빠지면 `note`의 문구가 출력에 함께 나간다. 빈 결과를 "해당 문서 없음"으로 읽지 않게 하기 위해서다.
@@ -133,7 +133,7 @@ resolve(
 
 ### 3.4 선택 규칙
 
-**부분 범위의 판정 단위는 (대체 문서, 범위) 쌍이다.** 문서 X의 `superseded_scope`와 `remaining_valid_scope`는 X의 `superseded_by`가 정확히 1건일 때만 그 대체자에게 귀속된다. 대체자가 2건 이상이면 평면 범위 목록을 어느 대체자에게 줘야 할지 알 수 없다. ADR-0013이 그 예다(대체자 4건, 범위 목록 1개). 이 경우 `uncertain`이다.
+**부분 범위의 판정 단위는 (대체 문서, 범위) 쌍이다.** 문서 X의 `superseded_scope`와 `remaining_valid_scope`는 X의 `superseded_by`가 정확히 1건일 때만 그 대체자에게 귀속된다. 대체자가 2건 이상이면 평면 범위 목록을 어느 대체자에게 줘야 할지 알 수 없다. ~~ADR-0013이 그 예다(대체자 4건, 범위 목록 1개). 이 경우 `uncertain`이다.~~ (개정 2026-12-08, RPL-357) 대체자 2건 이상이어도 **모든** 대체자 표기가 `partial`이면 남은 범위는 모든 대체자에 걸쳐 일부만 대체된 문서 자신의 유효 범위이므로 귀속 문제가 없다. 이때 `partial`로 판정한다(규칙 7). 대체자 중 `partial` 표기가 없는 것이 하나라도 있으면 `uncertain`이다(규칙 9). ADR-0013(대체자 4건, 범위 목록 1개)도 이 기준을 따른다. 즉 모든 대체자에 partial 표기가 있으면 partial, 없으면 uncertain이다.
 
 판정은 위에서 아래 순서로 한다.
 
@@ -145,22 +145,28 @@ resolve(
 | 4 | status 없음(`null`) 또는 미매핑 | uncertain | 포함, 경고. 자동 인용 금지 |
 | 5 | status `draft`(Proposed 포함) | draft | `include.draft=true`일 때만 포함 |
 | 6 | `accepted`이고 `superseded_by` 비어 있음 | effective | 포함 |
-| 7 | `superseded_by` 2건 이상 | uncertain | 포함, "대체자별 범위 귀속 불가" 경고 |
-| 8 | `superseded_by` 1건, 범위 필드 없음 | 제외 | `excluded`, `superseded_unscoped`, 대체자 표시 |
-| 9 | `superseded_by` 1건, `remaining_valid_scope` 비어 있고 대체 표기에 partial 없음 | 제외 | `excluded`, 전체 대체 근거 노출 |
-| 10 | `superseded_by` 1건, `remaining_valid_scope` 비어 있는데 대체 표기에 partial 있음 | uncertain | 포함, "범위 필드 모순" 경고 |
-| 11 | `superseded_by` 1건, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 |
+| 7 | `superseded_by` 2건 이상, **모든** 대체자 표기가 partial, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 (개정 2026-12-08, RPL-357: 기존 7번 중 이 경우를 분리) |
+| 8 | `superseded_by` 2건 이상, **모든** 대체자 표기가 partial, `remaining_valid_scope` 비어 있음 | uncertain | 포함, "범위 필드 모순"(`scope_field_conflict`) 경고 (개정 2026-12-08, RPL-357: 신설) |
+| 9 | `superseded_by` 2건 이상, 대체자 중 partial 표기가 없는 것이 하나라도 있음 | uncertain | 포함, "대체자별 범위 귀속 불가"(`multiple_superseders`) 경고 (기존 7번의 나머지 경우) |
+| 10 | `superseded_by` 1건, 범위 필드 없음 | 제외 | `excluded`, `superseded_unscoped`, 대체자 표시 |
+| 11 | `superseded_by` 1건, `remaining_valid_scope` 비어 있고 대체 표기에 partial 없음 | 제외 | `excluded`, 전체 대체 근거 노출 |
+| 12 | `superseded_by` 1건, `remaining_valid_scope` 비어 있는데 대체 표기에 partial 있음 | uncertain | 포함, "범위 필드 모순" 경고 |
+| 13 | `superseded_by` 1건, `remaining_valid_scope` 있음 | partial | 포함. `effective_scope`에 remaining 항목 |
+
+- 행 번호는 개정으로 바뀌었다. 기존 8~11번은 10~13번이 된다. 판정 순서는 위에서 아래다.
+- **partial 표기**는 대체되는 문서의 `superseded_by` 항목 표기(`superseded_by_notes[대체자]`) 또는 대체자의 `supersedes` 항목 표기(`supersedes_notes[문서]`)가 `partial`로 시작하는 것이다(개정 2026-12-08, RPL-357).
+- 7번이 `partial`로 판정한 문서의 `effective_scope`는 그 문서의 `remaining_valid_scope`다. 대체자별로 나누지 않는다. 대체자가 모두 일부만 대체하므로 남은 범위가 한 묶음으로 유효하다.
 
 - 범위는 **구조화 필드로만 읽는다.** 본문 문장을 파싱하지 않는다. 문장 파싱은 문구 한 글자에 따라 판정이 바뀌어 취약하다.
-- 9~11번은 기존 필드(`superseded_scope`·`remaining_valid_scope`)를 입력으로 쓴다. 새 필드를 만들지 않는다.
+- 7~9번과 11~13번은 기존 필드(`superseded_scope`·`remaining_valid_scope`)와 partial 표기를 입력으로 쓴다. 새 필드를 만들지 않는다.
 - **리졸버 입력 (생성기 후속 변경 전까지).** manifest + 원본 머리말이다. `superseded_scope`·`remaining_valid_scope`는 manifest에 없으므로 원본 머리말에서 읽는다. `superseded_by`의 partial 표기(괄호 부가 설명)도 원본 머리말에서 읽는다.
 - 현재 데이터에 적용하면 다음과 같다(수동 확인, 생성기 미반영 상태).
-  - ADR-0012: 대체자 ADR-0017 1건 + remaining 4항목 → partial(11번). effective_scope에 4항목을 그대로 싣는다.
+  - ADR-0012: 대체자 ADR-0017 1건 + remaining 4항목 → partial(13번). effective_scope에 4항목을 그대로 싣는다.
   - ADR-0014: 대체자 ADR-0017 1건 + remaining 3항목 → partial.
-  - ADR-0013: 대체자 4건 → uncertain(7번).
-  - ADR-0017: 대체자 ADR-0018 1건, remaining 비어 있는데 대체 표기에 `(partial: …)` → uncertain(10번). 범위 필드가 §7 일부만 대체한다고 하면서 remaining을 비운 모순이다.
+  - ADR-0013: 대체자 4건 → 모든 대체자 표기가 partial이면 partial(7번), 하나라도 없으면 uncertain(9번). 4건의 표기 상태는 이 개정에서 확인하지 않았다(UNKNOWN, docs 레포 원본 확인 필요).
+  - ADR-0017: 대체자 ADR-0018 1건, remaining 비어 있는데 대체 표기에 `(partial: …)` → uncertain(12번). 범위 필드가 §7 일부만 대체한다고 하면서 remaining을 비운 모순이다.
   - ADR-0021: 대체자 ADR-0023 1건, remaining 있음 → partial. 단 `superseded_scope` 문장 두 줄이 ADR-0013 §8을 가리켜 귀속이 불분명하다. docs 레포에서 확인이 필요하다(§7 항목 6으로 올린다).
-- 범위 필드가 없는 단일 대체 문서(8번)를 기본 제외하면 재현율이 떨어진다. 대신 `excluded`에 대체자와 근거를 남겨 되살릴 수 있게 한다.
+- 범위 필드가 없는 단일 대체 문서(10번)를 기본 제외하면 재현율이 떨어진다. 대신 `excluded`에 대체자와 근거를 남겨 되살릴 수 있게 한다.
 
 ### 3.5 실패 모드
 
@@ -260,4 +266,4 @@ resolve(
 
 ### 8.3 바뀌지 않는 것
 
-- §3.4 선택 규칙 1~11, §3.2 출력의 기본 구조, §6 범위(개발 도구, 제품 Retrieval 아님)는 서버에도 그대로 적용한다.
+- §3.4 선택 규칙 1~13, §3.2 출력의 기본 구조, §6 범위(개발 도구, 제품 Retrieval 아님)는 서버에도 그대로 적용한다.
