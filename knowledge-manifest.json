@@ -100,6 +100,16 @@
       "superseded_by": [],
       "path": "docs/adr/ADR-0009-context-resolver.md",
       "id_source": "filename"
+    },
+    {
+      "id": "HIST-20261212-HARNESS-REPORTING-CAPTURE",
+      "type": "history",
+      "status": "accepted",
+      "owner": "Dev AI",
+      "supersedes": [],
+      "superseded_by": [],
+      "path": "docs/history/2026-12-12-harness-reporting-and-record-capture.md",
+      "id_source": "frontmatter"
     }
   ]
 }
