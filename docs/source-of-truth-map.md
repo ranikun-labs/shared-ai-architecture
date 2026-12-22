@@ -36,9 +36,14 @@ Accepted ADR의 decision body를 재작성하지 않으며, architecture authori
 implementation evidence를 분리한다. 다른 Shared AI 문서는 이 section을 참조하고, 동일한
 PR/SHA/gate/smoke package를 복제하지 않는다.
 
+**제안 개정 (2026-12-22, Foundation ADR-0029가 발효되기 전에는 효력이 없다).** 발효되면 이 문서의
+same-JVM 표기는 "같은 `platform-core:app` 산출물"로 읽고, 그 산출물을 Identity·Shared AI·만료 회수
+실행 단위로 나눠 배포할 수 있다([ADR-0005](adr/ADR-0005-runtime-placement-platform-core-modular-monolith-boundary.md) §18).
+논리 모듈 위치와 독립 산출물·저장소 추출 조건은 바뀌지 않는다. 발효 전의 현행은 same-JVM이다.
+
 | Classification | Current projection | Authority / evidence |
 | --- | --- | --- |
-| `CANONICAL` | Shared AI ownership, provider-neutral boundary, Phase 1 `platform-core` same-JVM placement와 OpenAI/GPT target | Accepted ADR-0001~0007 및 Foundation ADR-0015/0018. 이 Repository의 `main`을 canonical documentation branch로 해석하며, 자체 current-main SHA는 고정하지 않는다. |
+| `CANONICAL` | Shared AI ownership, provider-neutral boundary, Phase 1 `platform-core` same-JVM placement와 OpenAI/GPT target | Accepted ADR-0001~0007 및 Foundation ADR-0015/0018. 이 Repository의 `main`을 canonical documentation branch로 해석하며, 자체 current-main SHA는 고정하지 않는다. 실행 단위 분리 개정(ADR-0005 §18·ADR-0006 §21)은 제안 상태이며 이 행을 아직 바꾸지 않는다(위 "제안 개정"). |
 | `DOCUMENTED_DRAFT` | Shared AI user-facing scope와 adoption boundary | 이 section과 상위 Product roadmap의 projection. Public support promise나 Product release가 아니다. |
 | `IMPLEMENTED` | RPL-107 OpenAI synchronous Slice A: neutral `ModelGateway` 뒤의 bounded synchronous provider execution | `ranikun-labs/platform-services` `main`의 PR #16 merge와 아래 external implementation evidence |
 | `DEFERRED` | Streaming Slice B, Gemini, routing/fallback, exact GPT default/alias, embeddings/reranker, independent process, Python/Pydantic/Agent runtime (not implemented) | Provider/runtime evolution과 broader capability에 대한 accepted boundary. |
@@ -85,6 +90,7 @@ self-pin하지 않는다.
   기술했다(boundaries §13.3). ADR-0005 / Foundation ADR-0018의 2026-08-26 coordinated
   acceptance는 이 placement assumption만 partial supersede했다. Phase 1 selected placement는
   `platform-core` same-JVM logical module이며 independent runtime은 evidence-triggered extraction option이다.
+  실행 단위 분리는 제안 상태다(§2.1 "제안 개정").
 - Shared AI neutral foundation은 `platform-services`의 RPL-106으로 canonical하게 존재한다.
   이 repository는 계속 documentation-only owner다. RPL-103 Stage B owner decision은
   [ADR-0006](adr/ADR-0006-runtime-technology-framework-dependency-boundary.md)에 accepted/effective
@@ -123,6 +129,7 @@ self-pin하지 않는다.
 
 ```text
 - Model Gateway (provider adapter, key, alias, timeout/retry, rate limit, usage/cost, trace)
+  제안(ADR-0001 §5 개정 주석): 자동 재시도·fallback 0회, cost는 토큰 측정·전달까지. 단가·원가 기록은 Commerce
 - Tool orchestration 실행 계약 (Product Tool/API adapter 호출 규약)
 - Retriever 실행 계약 + tenant-scoped RAG substrate
 - Skill/Lens 실행 계약 (interface/mechanism만; 정의·semantics는 Product/Finance)
@@ -150,7 +157,7 @@ self-pin하지 않는다.
 | Tenant/identity context | Platform(Identity) + Product(authz) | Shared AI는 scope 전파만 | No | Preserve — Shared AI는 authz 판단 안 함 |
 | Execution Context·API 경계·tenant/resource isolation | Platform 인증 + Product authorization; Shared AI 실행 계약 | Shared AI=context 계약·무결성 검증·격리 seam, Product=authority/query-time 판정 | Resolved | **RESOLVED — [ADR-0004](adr/ADR-0004-execution-context-api-tenant-isolation.md)** (identity≠authz, identifier≠authority, query-time authority, child scope 비확대, fail-closed; OD-5 부분·OD-7 security-boundary) |
 | Product DB ownership | Product/Foundation | Product | No | Preserve |
-| Shared AI Phase 1 physical placement | Platform (이전 assumption: 외부 independent runtime) | `platform-core` same-JVM logical module | Resolved by coordinated owners | **ACCEPTED — [ADR-0005](adr/ADR-0005-runtime-placement-platform-core-modular-monolith-boundary.md) + Foundation ADR-0018, effective 2026-08-26** |
+| Shared AI Phase 1 physical placement | Platform (이전 assumption: 외부 independent runtime) | `platform-core` same-JVM logical module | Resolved by coordinated owners | **ACCEPTED — [ADR-0005](adr/ADR-0005-runtime-placement-platform-core-modular-monolith-boundary.md) + Foundation ADR-0018, effective 2026-08-26**. 같은 산출물의 실행 단위 분리(ADR-0005 §18 + Foundation ADR-0029)는 **PROPOSED**, 발효 전 |
 | Shared AI Phase 1 runtime technology | Shared AI implementation owner; Platform-wide boundary 보존 | Kotlin/JVM core, Spring MVC host, Spring AI adapter, optional future Python worker | Accepted/effective 2026-08-26; canonical projection complete | **ACCEPTED — [ADR-0006](adr/ADR-0006-runtime-technology-framework-dependency-boundary.md)** (owner approval + `RPL103_STAGE_B_DELTA_REVIEW_PASS`, PR #7 merge); implementation과 deployment activation은 별도 |
 
 충돌 분류 요약:
@@ -165,6 +172,7 @@ RESOLVED (ADR-0003)     : Retriever/RAG execution·projection lifecycle 소유(O
 RESOLVED (ADR-0004)     : Execution Context·API 경계·tenant/resource isolation·query-time authority
                           (OD-5 부분: 신뢰/context 계약 WHAT; OD-7 security-boundary 부분)
 RESOLVED (ADR-0005 / Foundation ADR-0018): Phase 1 placement — platform-core same-JVM logical module
+PROPOSED (ADR-0005 §18 / Foundation ADR-0029): 같은 산출물의 실행 단위 분리 — 발효 전, 효력 없음
 RESOLVED (ADR-0006)    : Phase 1 runtime technology — accepted/effective 2026-08-26; PR #7 canonical projection complete
 RESOLVED (ADR-0007)    : Current model-inference target — OpenAI API / GPT family through provider-neutral contracts; exact GPT model, embeddings와 reranker deferred
 NEEDS_OWNER_REPO_UPDATE : 없음

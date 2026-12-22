@@ -94,8 +94,9 @@ Execution Mechanism        = Shared AI 소유 (호출·순서·gate·timeout·tr
 - streaming (SSE transport 구현)
 ```
 
-> 제안 상태. Foundation ADR-0029의 짝 개정이 발효되기 전에는 효력이 없다. (ADR-0029는 harness-foundation-docs PR #141에서 제안 상태로 dev에 병합됐다. 아직 발효되지 않았다.)
+> 제안 상태. Foundation ADR-0029가 발효되기 전에는 효력이 없다. (ADR-0029는 harness-foundation-docs PR #141에서 제안 상태로 dev에 병합됐다. 아직 발효되지 않았다.)
 > 개정 주석(cost 범위, 2026-12-22): 위 `trace / usage / cost` 중 cost는 Shared AI가 토큰 사용량을 측정·정규화해 넘기는 데까지다. 단가 적용, 통화 환산, 원가 산정과 기록은 Commerce 소유다(Foundation ADR-0028, 제안 상태). Foundation ADR-0015 §7.4 표의 "Usage·Cost" 행도 같은 구분으로 읽는다. ADR-0015는 harness-foundation-docs 소관이라 이 저장소에서 고치지 않는다.
+> 개정 주석(재시도·fallback, 2026-12-22): 위 `timeout / 제한 retry / fallback` 중 모델 호출의 자동 재시도와 다른 모델로의 자동 fallback은 모두 0회다. 호출 수와 비용이 곱해지기 때문이다. 기준은 제안 ADR-0029 §2.2·§2.10이다.
 
 **Shared AI가 소유하지 않음:**
 

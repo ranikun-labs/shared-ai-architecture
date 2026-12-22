@@ -463,7 +463,7 @@ implementation은 별도 task이며 RPL-103 전체는 Stage B 이후에도 `IN P
 
 ## 21. Amendment — placement 전제 (제안)
 
-제안 상태. Foundation ADR-0029의 짝 개정이 발효되기 전에는 효력이 없다.
+제안 상태. Foundation ADR-0029가 발효되기 전에는 효력이 없다.
 이 절은 ADR-0005 §18과 함께 발효하는 것을 전제로 한다. 한쪽만으로는 효력이 없다.
 
 §2의 "JVM #2 … single process"와 본문의 same-JVM 표현은 ADR-0005 §18의 1항으로 읽는다. 언어, framework, AI integration, dependency boundary 결정은 바뀌지 않는다.

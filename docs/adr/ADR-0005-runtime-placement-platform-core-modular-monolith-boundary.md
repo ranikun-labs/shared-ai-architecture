@@ -388,7 +388,8 @@ Feature/review checkout은 canonical source로 사용하지 않았다. SHA는 �
 
 ## 18. Amendment — 같은 산출물의 실행 단위 분리 (제안)
 
-제안 상태. Foundation ADR-0029의 짝 개정이 발효되기 전에는 효력이 없다.
+제안 상태. Foundation ADR-0029가 발효되기 전에는 효력이 없다.
+발효는 승인자와 승인일이 기록되고, 문서 상태가 accepted이며 발효일이 있고, 그 내용이 `main`에 반영된 때다. `dev` 병합은 발효가 아니다.
 Foundation ADR-0029는 harness-foundation-docs PR #141에서 제안 상태로 dev에 병합됐다. 아직 발효되지 않았다.
 이 절은 ADR-0006 §21과 함께 발효하는 것을 전제로 한다. 한쪽만으로는 효력이 없다.
 번호는 기존 §16·§17과 겹치지 않도록 §18로 둔다.
@@ -396,7 +397,7 @@ Foundation ADR-0029는 harness-foundation-docs PR #141에서 제안 상태로 de
 배경: 2026-12-22 Owner 결정으로, 같은 산출물(`platform-core:app`)을 Identity, Shared AI, 만료 회수 실행 단위로 나눠 배포하는 방향이 승인됐다. 실행 Role, 환경 설정, 권한을 나눈다. 독립 저장소와 신규 서비스 추출은 승인 대상이 아니다.
 
 1. §5·§6의 "same Spring MVC process"와 "single executable Spring MVC host"는 "같은 `platform-core:app` 산출물"로 읽는다. 이 산출물을 Identity용, Shared AI용, 만료 회수용 실행 단위로 따로 배포할 수 있다. §6의 Feature module 규칙(`main()`, embedded server, 독립 `bootJar` deploy unit을 갖지 않음)과 composition root가 `:app`이라는 규칙은 그대로다.
-2. §9의 failure boundary 공유는 Shared AI와 Identity를 같은 프로세스에서 실행하는 호환 환경에만 적용한다. 그 환경에서는 §9의 평가 기준을 그대로 지킨다. 실행 단위를 나눈 배포의 장애·동시성 경계는 이 절이 정하지 않으며, 배포 설계에서 따로 확인한다.
+2. §9의 failure boundary 공유는 Shared AI와 Identity를 같은 프로세스에서 실행하는 호환 환경에만 적용한다. 이 환경(ECS)은 로컬·회귀 확인용이며 운영 접수를 열지 않는다. 그 환경에서는 §9의 평가 기준을 그대로 지킨다. 실행 단위를 나눈 배포의 장애·동시성 경계는 이 절이 정하지 않으며, 배포 설계에서 따로 확인한다.
 3. §11의 "실제 evidence" 조건은 독립 산출물, 독립 저장소, 독립 서비스로의 추출에 계속 적용한다. 같은 산출물의 실행 단위 분리는 2026-12-22 Owner 결정에 따른 명시적 예외다. 이유는 로그인 경로(Identity)를 Shared AI 부하와 분리해 보호하기 위함이다. 이 예외는 선례가 아니다. 다른 경계의 추출에 같은 근거를 쓰지 않는다.
 4. §14의 대체 문구 "same Spring MVC JVM"과 "Platform Core same JVM"은 1항으로 읽는다. "대체하지 않는 것" 가운데 "one-process Spring MVC Platform Core"와 "trigger-based physicalization 원칙"은 1항과 3항의 범위에서만 고친다.
 5. §6과 §14의 Commerce deferral 표기는 Foundation ADR-0028이 정한 범위에서 풀린다. 단 ADR-0028이 발효된 뒤에만 그렇다. 그 밖의 Commerce 범위와 Audit의 유예는 그대로다.
