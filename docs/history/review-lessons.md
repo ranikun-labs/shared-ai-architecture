@@ -20,3 +20,11 @@
 - 출처: [oh-my-ai PR #604](https://github.com/ranikun-labs/oh-my-ai/pull/604) (RPL-401, 병합됨) 이후 oh-my-ai dev 0383837의 `skills/dev-main-flow/SKILL.md` 104·106행. 이 두 행은 PR 코멘트를 증거로 인정하지 않는다고 적는다. 정본은 `docs/contracts/review-merge-responsibility.md` §3(REQUIRED 검수 기록은 PR 코멘트이고 병합 가드가 읽는다)이다. 스킬 본문 104·106행이 옛 뜻이었다. `skills/agent-review/SKILL.md`는 정본과 같은 뜻으로 적는다. 근거 결정: 2026-12-21 Owner 결정 RPL-401 (D1 검수 정책 ADVISORY·REQUIRED, D3 검수 결과는 PR에 최소 기록), [harness-foundation-docs `docs/decisions/decision-log.md`](https://github.com/ranikun-labs/harness-foundation-docs/blob/dev/docs/decisions/decision-log.md) 의 "DEC 번호 미정(RPL-401)" 항목(dev, DEC 번호는 병합 시 부여).
 - 상태: candidate
 - 재확인 조건: 같은 패턴이 다른 PR에서 다시 확인되거나 Owner가 수락하면 verified로 올린다. (정본: oh-my-ai `docs/contracts/review-knowledge-push.md` §5)
+
+## 상시 규칙 문장을 바꿀 때는 그 문구를 단언하는 테스트를 먼저 검색한다
+
+- 요지: 상시 규칙(지침·계약·스킬 본문의 문장)을 바꾸기 전에, 그 문구를 단언하는 테스트를 `scripts/test-*.mjs` 전체에서 검색하고 같은 변경에서 함께 고친다.
+- 적용 범위: 상시 규칙 문장 변경(지침·계약·스킬 본문)
+- 출처: [oh-my-ai PR #619](https://github.com/ranikun-labs/oh-my-ai/pull/619) (RPL-401, 병합됨). 첫 검수 HEAD 6c55469b4c922746e5b3f63defaf5342124aa05d에서 필수 테스트 파손을 놓쳤고, df8e56395d7a687d2aa4a509f4b0799d0f516c8a에서 `scripts/test-approval-level.mjs`와 `scripts/test-dev-main-flow-jira-closure-contract.mjs`의 단언 문구를 함께 고쳤다.
+- 상태: candidate
+- 재확인 조건: 같은 패턴이 다른 PR에서 다시 확인되거나 Owner가 수락하면 verified로 올린다. (정본: oh-my-ai `docs/contracts/review-knowledge-push.md` §5)

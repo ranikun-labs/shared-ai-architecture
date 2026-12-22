@@ -48,7 +48,7 @@
 | finance-harness-fe / finance-harness-be | finance-harness-architecture |
 | carelog-fe / carelog-be | carelog-architecture |
 | platform-* | harness-foundation-docs |
-| AI 공통 (oh-my-ai, Shared AI) | shared-ai-architecture |
+| AI 공통 (oh-my-ai, Shared AI) | shared-ai-architecture (확정 2026-12-22, Owner 방향 결정. 근거: RPL-294 · `docs/decisions/README.md` 2026-12-22 줄) |
 
 - 연결표가 낡아 다른 제품의 정본을 가리킬 수 있다. 매핑이 의심되면 docs 갱신을 보류하고 Owner에게 확인한다.
 
