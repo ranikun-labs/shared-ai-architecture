@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: docs-repo
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: ranikun-labs/oh-my-ai
@@ -26,6 +27,7 @@ jobs:
           # 올리는 법: 새 SHA의 oh-my-ai로 `node <oh-my-ai>/scripts/oh-my-ai.mjs knowledge manifest . --apply` 실행 → check PASS 확인 → knowledge-manifest.json과 이 ref를 한 PR에서 함께 바꾼다.
           ref: f0713031ee2c5b48fd7bd0c7f82fa51e45cedaf9
           path: oh-my-ai
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
