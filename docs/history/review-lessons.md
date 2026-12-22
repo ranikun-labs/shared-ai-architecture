@@ -9,7 +9,7 @@
 
 - 요지: 옛 용어를 검색해 지울 때, 일치한 줄이 "다시 들어오면 안 된다"는 금지 단언인지 먼저 확인한다. 금지 단언이면 지우지 않고 유지한다.
 - 적용 범위: 용어·계약 정리 작업
-- 출처: [oh-my-ai PR #610](https://github.com/ranikun-labs/oh-my-ai/pull/610) (RPL-401, 병합됨), `scripts/test-dev-main-flow-jira-closure-contract.mjs`의 금지 목록(`proofPhrases`)
+- 출처: 저장소 근거. `scripts/test-dev-main-flow-jira-closure-contract.mjs`의 금지 목록(`proofPhrases`)이 영수증·nonce 등 증명 용어의 재유입을 막는다(oh-my-ai dev 기준). [oh-my-ai PR #610](https://github.com/ranikun-labs/oh-my-ai/pull/610)(RPL-401, 병합됨)의 diff에는 이 사례가 없다. diff는 `docs/contracts/auto-review.md`와 `skills/engineering-communication-ko/SKILL.md` 두 파일뿐이고 테스트 파일 변경이 없다. 금지 단언을 지웠다가 되돌린 사례는 작업 중 일이며 기록 근거가 없어 여기서 사건으로 주장하지 않는다.
 - 상태: candidate
 - 재확인 조건: 같은 패턴이 다른 PR에서 다시 확인되거나 Owner가 수락하면 verified로 올린다. (정본: oh-my-ai `docs/contracts/review-knowledge-push.md` §5)
 
@@ -25,6 +25,6 @@
 
 - 요지: 상시 규칙(지침·계약·스킬 본문의 문장)을 바꾸기 전에, 그 문구를 단언하는 테스트를 `scripts/test-*.mjs` 전체에서 검색하고 같은 변경에서 함께 고친다.
 - 적용 범위: 상시 규칙 문장 변경(지침·계약·스킬 본문)
-- 출처: [oh-my-ai PR #619](https://github.com/ranikun-labs/oh-my-ai/pull/619) (RPL-401, 병합됨). 첫 검수 HEAD 6c55469b4c922746e5b3f63defaf5342124aa05d에서 필수 테스트 파손을 놓쳤고, df8e56395d7a687d2aa4a509f4b0799d0f516c8a에서 `scripts/test-approval-level.mjs`와 `scripts/test-dev-main-flow-jira-closure-contract.mjs`의 단언 문구를 함께 고쳤다.
+- 출처: [oh-my-ai PR #619](https://github.com/ranikun-labs/oh-my-ai/pull/619)(RPL-401, 병합됨). Writer 자체 검증에서 빠졌고, 독립 검수 첫 라운드(HEAD 6c55469b4c922746e5b3f63defaf5342124aa05d)가 BLOCKER로 찾았다. 지적 내용: `instructions/harness.md` 34행 변경이 `scripts/test-approval-level.mjs`의 AP-002를 깨뜨렸다. 근거 검수 코멘트: https://github.com/ranikun-labs/oh-my-ai/pull/619#issuecomment-7931790706 . 수정은 df8e56395d7a687d2aa4a509f4b0799d0f516c8a에서 했다.
 - 상태: candidate
 - 재확인 조건: 같은 패턴이 다른 PR에서 다시 확인되거나 Owner가 수락하면 verified로 올린다. (정본: oh-my-ai `docs/contracts/review-knowledge-push.md` §5)

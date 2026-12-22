@@ -41,14 +41,14 @@
 ### 3.1 연결표 (코드 레포 ↔ docs 레포)
 
 - 위치: oh-my-ai 설정 파일 1개.
-- 아래 짝은 **후보**다. 확정은 구현 단계에서 Owner가 한다.
+- 확정 표시가 없는 짝은 **후보**다. 확정은 구현 단계에서 Owner가 한다.
 
 | 코드 레포 | docs 레포 (후보) |
 | --- | --- |
 | finance-harness-fe / finance-harness-be | finance-harness-architecture |
 | carelog-fe / carelog-be | carelog-architecture |
 | platform-* | harness-foundation-docs |
-| AI 공통 (oh-my-ai, Shared AI) | shared-ai-architecture (확정 2026-12-22, Owner 방향 결정. 근거: RPL-294 · `docs/decisions/README.md` 2026-12-22 줄) |
+| AI 공통 (oh-my-ai, Shared AI) | shared-ai-architecture (확정. 개정 2026-12-22, RPL-294 · 결정 기록: `docs/decisions/README.md` 2026-12-22 줄) |
 
 - 연결표가 낡아 다른 제품의 정본을 가리킬 수 있다. 매핑이 의심되면 docs 갱신을 보류하고 Owner에게 확인한다.
 
