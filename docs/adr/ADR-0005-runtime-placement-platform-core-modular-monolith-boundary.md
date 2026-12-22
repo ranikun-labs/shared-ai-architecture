@@ -400,6 +400,6 @@ Foundation ADR-0029는 harness-foundation-docs PR #141에서 제안 상태로 de
 3. §11의 "실제 evidence" 조건은 독립 산출물, 독립 저장소, 독립 서비스로의 추출에 계속 적용한다. 같은 산출물의 실행 단위 분리는 2026-12-22 Owner 결정에 따른 명시적 예외다. 이유는 로그인 경로(Identity)를 Shared AI 부하와 분리해 보호하기 위함이다. 이 예외는 선례가 아니다. 다른 경계의 추출에 같은 근거를 쓰지 않는다.
 4. §14의 대체 문구 "same Spring MVC JVM"과 "Platform Core same JVM"은 1항으로 읽는다. "대체하지 않는 것" 가운데 "one-process Spring MVC Platform Core"와 "trigger-based physicalization 원칙"은 1항과 3항의 범위에서만 고친다.
 5. §6과 §14의 Commerce deferral 표기는 Foundation ADR-0028이 정한 범위에서 풀린다. 단 ADR-0028이 발효된 뒤에만 그렇다. 그 밖의 Commerce 범위와 Audit의 유예는 그대로다.
-6. Shared AI를 제품이 호출하는 방식(Function URL, 직접 Invoke 등)은 이 절이 정하지 않는다. 확정 전까지 어떤 호출 방식도 확정된 것으로 읽지 않는다.
+6. 제품이 Shared AI를 호출하는 방식은 2026-12-22 Owner 결정에 따라 AWS SDK 직접 Invoke와 제품별 Lambda alias로 한다. Function URL은 채택하지 않는다. 세부 계약(IAM 허용 범위, alias는 인증 수단이 아니라는 점, 재전송 방지, 결과 불명 처리)은 제안 ADR-0029 §2.8이 정본이다. 이 항목은 IAM 변경, 배포, 구현 승인이 아니다. 이 개정은 ADR-0029 발효 전에는 효력이 없다.
 7. §7, §8, §12, §13, §15는 바뀌지 않는다.
 8. §10의 in-process adapter 문장("Phase 1은 in-process adapter를 사용한다")은 같은 프로세스 환경에만 적용한다. 실행 단위를 나눈 환경에서는 Identity와 Shared AI 사이에 네트워크 구간이 생기므로, 그 구간의 설명은 ADR-0006 §21을 따른다.
