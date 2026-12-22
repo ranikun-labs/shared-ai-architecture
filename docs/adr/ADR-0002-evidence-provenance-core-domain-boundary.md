@@ -338,7 +338,7 @@ RPL-102   : 실제 API/wire contract 후보
 후속 owner decision: persistence, retention, deletion, raw source resolution
 ```
 
-> 제안 상태. Foundation ADR-0029의 짝 개정이 발효되기 전에는 효력이 없다. (ADR-0029는 harness-foundation-docs PR #141의 제안으로 아직 병합되지 않았다.)
+> 제안 상태. Foundation ADR-0029의 짝 개정이 발효되기 전에는 효력이 없다. (ADR-0029는 harness-foundation-docs PR #141에서 제안 상태로 dev에 병합됐다. 아직 발효되지 않았다.)
 > 개정 주석(결과 본문 보관, 2026-12-22): 재전송 응답을 위한 결과 본문의 임시 보관과 삭제는 제안 ADR-0029 §2.9가 정한다. 결과의 정본, 업무 반영, domain retention은 계속 Product 소유다.
 > 개정 주석(이용 자격과 제품 접근권): 두 가지는 다르다. 이미 만들어진 결과의 재조회는 이용 자격이 끝난 뒤에도 허용한다. 단 계정·워크스페이스·자료 접근권과 보관 기간은 매번 확인한다.
 
