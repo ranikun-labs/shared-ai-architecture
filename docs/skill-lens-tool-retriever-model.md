@@ -76,6 +76,21 @@ Lens  = 어떤 관점으로 분석할 것인가 (Therapy Progress, Risk, Earning
 
 Vector RAG(A)를 정확한 사실값의 SSOT로 쓰지 않는다. 사실값은 Tool(Product SSOT)로 얻는다.
 
+### 5.1 pgvector 기준의 적용 범위 (제안, 2026-12-28, RPL-294)
+
+> 제안 상태(발효 전). Owner 승인이 기록되기 전에는 효력이 없으며, `dev` 병합은 발효가 아니다.
+> 이 절은 ADR 사이의 관계를 설명할 뿐, ADR-0003·ADR-0006·ADR-0009의 본문과 결정을 바꾸지 않는다.
+
+- **적용되는 곳:** [ADR-0006](adr/ADR-0006-runtime-technology-framework-dependency-boundary.md) §9의
+  "Phase 1 retrieval baseline은 PostgreSQL + pgvector"는 Shared AI가 실행하는 제품 Retrieval의 기술 기준이다.
+- **요구하지 않는 곳:** 이용자의 외부 AI가 Dev AI를 불러 이용자 자료(문서 허브·Memory)를 조회하는 경로에는
+  이 기준이 pgvector나 임베딩 도입을 요구하지 않는다. 이 경로의 검색 방식은 이 절이 정하지 않는다.
+- **이미 제외된 곳:** 개발 문서 조회(`knowledge_resolve`)는 제품 Retrieval이 아니다.
+  [ADR-0003](adr/ADR-0003-retrieval-knowledge-runtime-ownership-lifecycle.md) §22.2와
+  [ADR-0009](adr/ADR-0009-context-resolver.md) §6이 이미 구분한다.
+- **별도 결정이 필요한 때:** Dev AI가 자체 임베딩·검색 실행부를 만들려면 먼저 별도 결정을 받는다.
+  ADR-0003 §3은 임베딩·색인·검색 실행을 Shared AI 소유로 정했기 때문이다.
+
 ## 6. Tool 원칙
 
 - Tool은 결정론적이며 Product Tool/API adapter를 통해 Product Backend·DB에 도달한다
