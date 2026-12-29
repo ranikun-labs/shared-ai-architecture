@@ -83,6 +83,7 @@ resolve(
   - `partial` 문서는 `effective_scope`(남은 유효 범위)만 현재 내용으로 인용한다. 대체된 범위는 인용하지 않는다.
   - 짧은 약어(`auth` 등)는 소제목에서 놓치기 쉽다. 구체 키워드(`authentication`·`authorization`)를 쓴다.
 - 한계: 헤딩에 없는 본문 주제와 한국어·영어 동의어(예: "인증"과 "identity")는 여전히 놓친다. 별칭 필드는 manifest 스키마 변경이 필요해 이번 개정에서 보류한다. 숨은 비용은 헤딩 품질에 따른 재현율 편차다.
+- **결정 기록 절 검색 (개정안 2026-12-29, RPL-683 · Owner가 설계·구현을 승인함 · main 병합 전까지 발효 전).** 결정 기록 파일(`decision-log.md`)의 `## DEC-<번호>` 절은 절마다 id·제목으로 매칭한다. 절 항목은 §3.4.1로 판정한다. 경로는 매칭하지 않는다. 경로로 매칭하면 한 파일의 모든 절이 걸린다. 주제 검색어가 없는 전체 목록에는 절 항목을 싣지 않는다.
 - 따라서 `topic` 결과가 비었거나 적어도 "관련 문서 없음"으로 읽지 않는다(§3.2 `note`와 같은 원칙).
 
 ### 3.2 출력 계약
@@ -204,6 +205,41 @@ resolve(
   - ADR-0021: 대체자 ADR-0023 1건, remaining 있음 → partial. 단 `superseded_scope` 문장 두 줄이 ADR-0013 §8을 가리켜 귀속이 불분명하다. docs 레포에서 확인이 필요하다(§7 항목 6으로 올린다).
 - 범위 필드가 없는 단일 대체 문서(11번)를 기본 제외하면 재현율이 떨어진다. 대신 `excluded`에 대체자와 근거를 남겨 되살릴 수 있게 한다.
 
+### 3.4.1 결정 기록 절 판정 [개정안 2026-12-29, RPL-683 · Owner가 설계·구현을 승인함 · main 병합 전까지 발효 전]
+
+문제: `decision-log.md`는 결정 여러 개를 한 파일에 담고 파일 상태는 draft다. 파일 하나의 상태만 읽으면 승인된 결정(예: DEC-016)도 `draft_hidden`으로 숨는다.
+
+해결 방식: 조회할 때 파일 안의 `## DEC-<번호> — 제목` 절을 절마다 읽어 기존 결과 항목 형식으로 더한다. 파일 자체의 판정(draft → `draft_hidden`)은 바꾸지 않는다.
+
+버린 안: 파일 전체 발효(미승인 결정이 노출된다), 승인된 결정만 별도 문서로 복제(이중 관리, 사람이 매번 옮겨야 한다).
+
+- **대상과 절 경계.** 대상은 목록에 있고 파일 이름이 `decision-log.md`인 문서다. 절 제목은 `## DEC-<숫자> — 제목`이다. 코드 펜스 안, `OPEN-` 항목, 본문 자리표시(`DEC-번호` 등)는 제외한다. 절의 끝은 다음 H1·H2 제목 또는 파일 끝이다.
+- **상태 줄.** 절 머리(첫 H3 전)의 `**Status:** 값` 한 줄만 인정한다. 코드 펜스 안은 제외한다.
+- **발효 범위.** 절 항목이 `effective`여도 그것이 가리키는 계약 문서의 발효를 뜻하지 않는다. 파일 전체를 발효시키지 않는다.
+- **읽지 못하면 유효로 추정하지 않는다.** 애매한 절은 uncertain으로 둔다.
+- **문장으로만 적힌 대체는 자동 판정하지 않는다.** 본문 문장의 "DEC-087을 부분 대체한다" 같은 표기는 구조화 필드가 아니므로 판정에 쓰지 않는다. 단 다른 절의 `**Status:**` 줄이 이 id와 "대체"를 함께 적고 부정(대체하지)이 아니면 uncertain(`decision_relation`)으로 본다. 이 한계는 구현 보고에 건수로 남긴다.
+
+판정은 위에서 첫 일치로 한다.
+
+| 순서 | 조건 | 결과 |
+| --- | --- | --- |
+| 1 | 파일 자체가 deprecated·superseded이거나 파일 판정이 uncertain(순환·관계 해석 실패) | 절 항목을 유효로 내지 않는다 |
+| 2 | 같은 파일 안에 같은 id의 절이 둘 이상 | uncertain, `duplicate_decision_id` |
+| 3 | 상태 줄이 없거나 둘 이상이거나 `Status`가 아닌 형식(`- 상태:` 문장 등) | uncertain, `decision_status_unreadable` |
+| 4 | `superseded` | excluded, 기존 `superseded_status` |
+| 5 | `rejected`·`deferred`·`experiment`·`open`·`proposed`·`candidate` | excluded, `decision_not_accepted`. `--include-draft`면 draft로 포함한다. 단 `rejected`는 `--include-draft`여도 excluded |
+| 6 | `superseded_by`·`partial_superseded_by`가 비어 있지 않거나, 다른 절의 `supersedes`·`partial_supersedes`가 이 id를 가리킴 | uncertain, `decision_relation` |
+| 7 | 절 안의 다른 상태 칸이 승인·발효와 어긋남(예: `Document lifecycle:`이 candidate·draft·proposed) | uncertain, `decision_status_conflict` |
+| 8 | 상태 값이 정확히 `accepted` 또는 `accepted_with_constraints` | effective. 뒤의 것은 status=accepted로 두고 원문은 `status_raw`에 보존 |
+| 9 | 그 밖(괄호 설명·잠정·구현 전 등 덧붙은 값, 모르는 값) | uncertain, `decision_status_note` 또는 기존 `unmapped_status`, 원문은 `status_raw` |
+
+- 새 사유 코드는 reason 문자열이다. 응답 스키마 변경이 아니다.
+- 예: DEC-233처럼 `- 상태: 방향 승인 … 발효 전 draft` 형식의 상태 줄은 3번으로 uncertain이다. effective로 내지 않는다.
+- **응답 항목.** 기존 항목 필드만 쓴다. `id`=`DEC-016`, `path`=그 파일, `type`=decision, `title`=절 제목, `status`, `status_raw`, `eligibility`, `reason`, `matched`. 응답 스키마(`knowledge-resolve.schema.json` v2)에 새 필드를 넣지 않는다.
+- **불변.** 목록 파일(`knowledge-manifest.json`)의 내용·스키마, drift 판정, coverage 상태는 바뀌지 않는다. 절 항목은 목록에 싣지 않는다. 기존 문서의 판정·순서·출력은 그대로다. 결정이 맞지 않는 조회의 출력은 바이트 단위로 같아야 한다.
+- **실패 구분.** 저장소를 읽지 못함(coverage 상태), 상태를 읽지 못함(uncertain), 승인 전이라 제외(excluded)는 서로 다른 값으로 나온다.
+- **show.** `ohmyai knowledge show DEC-016`은 그 절의 본문만 보여 준다. 파일 전체나 다른 결정은 보여 주지 않는다. effective가 아닌 결정은 기존 규칙대로 사유를 보여 준다. uncertain은 경고와 함께 보여 주고, excluded는 본문을 보여 주지 않는다.
+
 ### 3.5 실패 모드
 
 | 실패 | 동작 |
@@ -290,6 +326,7 @@ manifest의 관계 값(`supersedes`·`superseded_by` 항목)은 다음 표기를
 - 생성기 변경 (별도 티켓): `superseded_scope`·`remaining_valid_scope`를 manifest에 싣기, 순환 검사 추가, 레포 간 `repo-id:id` 참조 지원, `title` 또는 `keywords` 필드 추가.
 - docs 레포 정비 (별도 티켓): finance·carelog 상태 칸 추가, foundation `in_review` 매핑 결정, ADR-0017 범위·remaining 모순과 ADR-0021 귀속 확인.
 - 이 ADR과 ADR-0003의 관계: ADR-0003은 제품 런타임의 corpus 소유와 Retrieval 실행을 다룬다. 이 ADR은 하네스가 docs 레포를 읽는 개발 도구 계약이다. 제품 corpus·embedding·index·tenant 경계를 다루지 않는다.
+- 구현 상태: 결정 기록 절 판정(§3.4.1)은 [개정안 2026-12-29, RPL-683]으로 설계만 확정했다. 구현과 병합은 발효 전이며, 그 전까지 현재 출력은 파일 단위 판정만 한다(RPL-683 결함).
 
 ## 7. Trade-off, 추천, Owner 결정 필요 항목
 
