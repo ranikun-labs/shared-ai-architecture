@@ -331,6 +331,18 @@ Product request at T0 → queued → executed at T1
   예전 권한으로 재실행"은 금지.
 - 실제 idempotency store/구현은 후속 결정이다.
 
+> 제안 상태. Foundation ADR-0029가 발효되기 전에는 효력이 없다.
+> 개정 주석(작업별 본문 필드, 2026-12-22): 제품이 Shared AI를 부르는 본문은 작업마다 아래 필드를 필수로 갖는다. 세부 계약의 정본은 harness-foundation-docs 통합 설계 §8이다.
+>
+> | 작업 | 대상 식별과 입력 | 공통 `context` |
+> | --- | --- | --- |
+> | `EXECUTE` | `requestId`, `requestIssuedAt`, `skillId`, `input` | `contextVersion`, `product`, `accountId`, `tenantRef`, `principalRef` |
+> | `LOOKUP` | `requestId` | 같음 |
+> | `REJECT` | `executionId`, `reasonCode` | 같음 |
+>
+> `contextVersion`은 §6의 `context_version`, `executionId`는 §6의 `execution_id`다. `accountId`는 사용량을 셀 계정이며 §6에 더하는 필드다. 제품 서버가 세션에서 확정해 넘기고, 권한의 근거로 쓰지 않는다.
+> 개정 주석(재전송, 2026-12-22): 같은 요청의 재전송은 발급 시각부터 24시간까지만 받고, 지나면 새로 실행하지 않고 거절한다. 제품은 다시 보낼 때 처음 발급 시각을 그대로 보낸다. 요청 키 저장 규칙은 제안 ADR-0029 §2.1·§2.9가 정한다.
+
 ## 18. Child Capability Scope
 
 Skill → Tool/Retriever/Lens 실행 중 하위 capability의 scope 규칙:

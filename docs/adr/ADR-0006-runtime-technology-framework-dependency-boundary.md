@@ -458,3 +458,18 @@ Independent review (`RPL103_STAGE_B_DELTA_REVIEW_PASS`)는 다음을 확인했�
 이 ADR은 owner acceptance와 independent review를 통과했지만, PR #7이 canonical `main`에
 merge되기 전까지 repository canonical projection을 주장하지 않는다. Merge 후에도 production
 implementation은 별도 task이며 RPL-103 전체는 Stage B 이후에도 `IN PROGRESS`다.
+
+---
+
+## 21. Amendment — placement 전제 (제안)
+
+제안 상태. Foundation ADR-0029가 발효되기 전에는 효력이 없다.
+이 절은 ADR-0005 §18과 함께 발효하는 것을 전제로 한다. 한쪽만으로는 효력이 없다.
+
+§2의 "JVM #2 … single process"와 본문의 same-JVM 표현은 ADR-0005 §18의 1항으로 읽는다. 언어, framework, AI integration, dependency boundary 결정은 바뀌지 않는다.
+
+- §6의 "별도 runtime, serialization protocol 또는 network hop은 생기지 않는다"는 같은 프로세스에서 실행할 때의 판단이다. 실행 단위를 나누면 network hop과 serialization이 생긴다. 나눈 환경에는 이 판단을 적용하지 않는다. 적용 범위는 ADR-0005 §18 2항의 호환 환경과 같다.
+- §9 RAG / Persistence: Retrieval을 열 때 실행 단위의 네트워크 배치와 함께 다시 확인한다.
+- §11 Streaming: 실행 단위를 나눈 환경의 스트리밍 방식은 이 ADR이 정하지 않는다. 스트리밍을 열 때 다시 결정한다. 같은 프로세스 환경에서는 §11을 그대로 지킨다.
+- §14 LangChain / LangGraph: 제안 ADR-0029의 영속 실행 상태는 중복 실행 방지와 정산을 위한 기록이다. checkpoint나 resume이 아니다. 따라서 이 재검토 조건에 해당하지 않는다. 사람 승인 대기를 실제로 열 때 §14 조건을 다시 본다.
+- 새 언어와 새 저장소는 추가하지 않는다. 실행 단위 분리는 새 언어나 새 저장소를 만들지 않는다.
