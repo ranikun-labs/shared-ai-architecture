@@ -214,7 +214,7 @@ resolve(
 버린 안: 파일 전체 발효(미승인 결정이 노출된다), 승인된 결정만 별도 문서로 복제(이중 관리, 사람이 매번 옮겨야 한다).
 
 - **대상과 절 경계.** 대상은 목록에 있고 파일 이름이 `decision-log.md`인 문서다. 절 제목은 `## DEC-<숫자> — 제목`이다. 코드 펜스 안, `OPEN-` 항목, 본문 자리표시(`DEC-번호` 등)는 제외한다. 절의 끝은 다음 H1·H2 제목 또는 파일 끝이다.
-- **상태 줄.** 절 머리(첫 H3 전)의 `**Status:** 값` 한 줄만 인정한다. 상태 줄이 둘 이상이거나 형식이 다르면 읽지 못한 것이다. 코드 펜스·HTML 주석 안은 제외하고, 닫히지 않은 펜스·주석이 든 절도 읽지 못한 것이다.
+- **상태 줄.** 절 머리(첫 H3 전)의 `**Status:** 값` 한 줄만 인정한다. 상태 줄이 둘 이상이거나 형식이 다르면 읽지 못한 것이다. 코드 펜스·HTML 주석 안은 제외하고, 닫히지 않은 펜스·주석이 든 절도 읽지 못한 것이다. 펜스·주석 안에 다른 결정 제목(`## DEC-숫자`)이 있어도 읽지 못한 것이다.
 - **같은 저장소 범위.** id 중복과 대체 관계는 파일 하나가 아니라 같은 저장소의 결정 기록 전체에서 본다. 문서 목록에 같은 id가 있어도 uncertain이다.
 - **상태 값.** 대소문자까지 정확히 일치해야 유효다(`Accepted`는 유효가 아니다). `draft`·`in_review`는 승인 전이므로 제외한다. `deprecated`는 기존 사유로 제외한다.
 - **발효 범위.** 절 항목이 `effective`여도 그것이 가리키는 계약 문서의 발효를 뜻하지 않는다. 파일 전체를 발효시키지 않는다.
@@ -226,7 +226,7 @@ resolve(
 | 순서 | 조건 | 결과 |
 | --- | --- | --- |
 | 1 | 같은 저장소의 결정 기록 전체에서 같은 id의 절이 둘 이상이거나, 목록의 문서 id와 같음 | uncertain, `duplicate_decision_id` |
-| 2 | 상태 줄이 없거나 둘 이상, 형식이 다름, 절이 닫히지 않은 펜스·주석을 가짐 | uncertain, `decision_status_unreadable` |
+| 2 | 상태 줄이 없거나 둘 이상, 형식이 다름, 절이 닫히지 않은 펜스·주석을 가짐, 또는 펜스·주석 안에 다른 결정 제목(`## DEC-숫자`)이 있음 | uncertain, `decision_status_unreadable` |
 | 3 | `superseded` | excluded, 기존 `superseded_status` |
 | 3 | `deprecated` | excluded, 기존 `deprecated` 사유 |
 | 3 | `rejected` | excluded, `decision_not_accepted`(`--include-draft`여도 제외) |
@@ -243,7 +243,7 @@ resolve(
 - **응답 항목.** 기존 항목 필드만 쓴다. `id`=`DEC-016`, `path`=그 파일, `type`=decision, `title`=절 제목, `status`, `status_raw`, `eligibility`, `reason`, `matched`. 응답 스키마(`knowledge-resolve.schema.json` v2)에 새 필드를 넣지 않는다.
 - **불변.** 목록 파일(`knowledge-manifest.json`)의 내용·스키마, drift 판정, coverage 상태는 바뀌지 않는다. 절 항목은 목록에 싣지 않는다. 기존 문서의 판정·순서·출력은 그대로다. 결정이 맞지 않는 조회의 출력은 바이트 단위로 같아야 한다.
 - **실패 구분.** 저장소를 읽지 못함(coverage 상태), 상태를 읽지 못함(uncertain), 승인 전이라 제외(excluded)는 서로 다른 값으로 나온다.
-- **show.** `ohmyai knowledge show DEC-016`은 그 절의 본문만 보여 준다. 파일 전체나 다른 결정은 보여 주지 않는다. effective가 아닌 결정은 기존 규칙대로 사유를 보여 준다. uncertain은 경고와 함께 보여 주고, excluded는 본문을 보여 주지 않는다.
+- **show.** `ohmyai knowledge show DEC-016`은 그 절의 본문만 보여 준다. 파일 전체나 다른 결정은 보여 주지 않는다. effective가 아닌 결정은 기존 규칙대로 사유를 보여 준다. uncertain은 경고와 함께 보여 주고, excluded는 본문을 보여 주지 않는다. 펜스·주석 안에 다른 결정 제목이 있는 경우 본문은 그 제목 앞에서 자른다.
 
 ### 3.5 실패 모드
 
