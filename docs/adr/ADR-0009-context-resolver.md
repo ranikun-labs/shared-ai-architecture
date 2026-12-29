@@ -214,27 +214,32 @@ resolve(
 버린 안: 파일 전체 발효(미승인 결정이 노출된다), 승인된 결정만 별도 문서로 복제(이중 관리, 사람이 매번 옮겨야 한다).
 
 - **대상과 절 경계.** 대상은 목록에 있고 파일 이름이 `decision-log.md`인 문서다. 절 제목은 `## DEC-<숫자> — 제목`이다. 코드 펜스 안, `OPEN-` 항목, 본문 자리표시(`DEC-번호` 등)는 제외한다. 절의 끝은 다음 H1·H2 제목 또는 파일 끝이다.
-- **상태 줄.** 절 머리(첫 H3 전)의 `**Status:** 값` 한 줄만 인정한다. 코드 펜스 안은 제외한다.
+- **상태 줄.** 절 머리(첫 H3 전)의 `**Status:** 값` 한 줄만 인정한다. 상태 줄이 둘 이상이거나 형식이 다르면 읽지 못한 것이다. 코드 펜스·HTML 주석 안은 제외하고, 닫히지 않은 펜스·주석이 든 절도 읽지 못한 것이다.
+- **같은 저장소 범위.** id 중복과 대체 관계는 파일 하나가 아니라 같은 저장소의 결정 기록 전체에서 본다. 문서 목록에 같은 id가 있어도 uncertain이다.
+- **상태 값.** 대소문자까지 정확히 일치해야 유효다(`Accepted`는 유효가 아니다). `draft`·`in_review`는 승인 전이므로 제외한다. `deprecated`는 기존 사유로 제외한다.
 - **발효 범위.** 절 항목이 `effective`여도 그것이 가리키는 계약 문서의 발효를 뜻하지 않는다. 파일 전체를 발효시키지 않는다.
 - **읽지 못하면 유효로 추정하지 않는다.** 애매한 절은 uncertain으로 둔다.
-- **문장으로만 적힌 대체는 자동 판정하지 않는다.** 본문 문장의 "DEC-087을 부분 대체한다" 같은 표기는 구조화 필드가 아니므로 판정에 쓰지 않는다. 단 다른 절의 `**Status:**` 줄이 이 id와 "대체"를 함께 적고 부정(대체하지)이 아니면 uncertain(`decision_relation`)으로 본다. 이 한계는 구현 보고에 건수로 남긴다.
+- **문장으로만 적힌 대체는 자동 판정하지 않는다.** 본문 문장의 "DEC-087을 부분 대체한다" 같은 표기는 구조화 필드가 아니므로 판정에 쓰지 않는다. 단 다른 절의 `**Status:**` 줄이 이 id와 "대체"를 함께 적고 부정(대체하지)이 아니면 uncertain(`decision_relation`)으로 본다. 현재 main 원문에서 확인된 이런 대체는 DEC-065 1건(DEC-074가 일부 대체)이며, 이 규칙으로 잡히지 않는 한계로 남긴다.
 
-판정은 위에서 첫 일치로 한다.
+판정은 아래 순서로 한다. 앞 단계에서 정해지면 뒤 단계는 보지 않는다. 단 순서 5의 파일 판정은 마지막에 덧씌운다.
 
 | 순서 | 조건 | 결과 |
 | --- | --- | --- |
-| 1 | 파일 자체가 deprecated·superseded이거나 파일 판정이 uncertain(순환·관계 해석 실패) | 절 항목을 유효로 내지 않는다 |
-| 2 | 같은 파일 안에 같은 id의 절이 둘 이상 | uncertain, `duplicate_decision_id` |
-| 3 | 상태 줄이 없거나 둘 이상이거나 `Status`가 아닌 형식(`- 상태:` 문장 등) | uncertain, `decision_status_unreadable` |
-| 4 | `superseded` | excluded, 기존 `superseded_status` |
-| 5 | `rejected`·`deferred`·`experiment`·`open`·`proposed`·`candidate` | excluded, `decision_not_accepted`. `--include-draft`면 draft로 포함한다. 단 `rejected`는 `--include-draft`여도 excluded |
-| 6 | `superseded_by`·`partial_superseded_by`가 비어 있지 않거나, 다른 절의 `supersedes`·`partial_supersedes`가 이 id를 가리킴 | uncertain, `decision_relation` |
-| 7 | 절 안의 다른 상태 칸이 승인·발효와 어긋남(예: `Document lifecycle:`이 candidate·draft·proposed) | uncertain, `decision_status_conflict` |
-| 8 | 상태 값이 정확히 `accepted` 또는 `accepted_with_constraints` | effective. 뒤의 것은 status=accepted로 두고 원문은 `status_raw`에 보존 |
-| 9 | 그 밖(괄호 설명·잠정·구현 전 등 덧붙은 값, 모르는 값) | uncertain, `decision_status_note` 또는 기존 `unmapped_status`, 원문은 `status_raw` |
+| 1 | 같은 저장소의 결정 기록 전체에서 같은 id의 절이 둘 이상이거나, 목록의 문서 id와 같음 | uncertain, `duplicate_decision_id` |
+| 2 | 상태 줄이 없거나 둘 이상, 형식이 다름, 절이 닫히지 않은 펜스·주석을 가짐 | uncertain, `decision_status_unreadable` |
+| 3 | `superseded` | excluded, 기존 `superseded_status` |
+| 3 | `deprecated` | excluded, 기존 `deprecated` 사유 |
+| 3 | `rejected` | excluded, `decision_not_accepted`(`--include-draft`여도 제외) |
+| 3 | `draft`·`in_review`·`deferred`·`experiment`·`open`·`proposed`·`candidate` | 승인 전. excluded, `decision_not_accepted`. `--include-draft`면 draft로 포함 |
+| 3 | 값이 정확히 `accepted` 또는 `accepted_with_constraints` | effective. 뒤의 것은 status=accepted로 두고 원문은 `status_raw`에 보존 |
+| 3 | 그 밖(괄호 설명·`active`·대소문자 다름·모르는 값) | uncertain, `decision_status_note` 또는 `unmapped_status`, 원문은 `status_raw` |
+| 4 | (순서 3이 effective 또는 uncertain일 때만) `superseded_by`·`partial_superseded_by`가 비어 있지 않거나, 같은 저장소의 다른 절 `supersedes`·`partial_supersedes`가 이 id를 가리킴, 또는 다른 절의 `**Status:**` 줄이 이 id와 "대체"를 함께 적고 부정이 아님 | uncertain, `decision_relation` |
+| 4 | (같은 조건) 절 안의 다른 상태 칸이 승인·발효와 어긋남(예: `Document lifecycle:`이 candidate·draft·proposed) | uncertain, `decision_status_conflict` |
+| 5 | 결정이 속한 파일의 판정이 excluded(폐기·대체)면 | 결정도 excluded, 파일의 사유 |
+| 5 | 파일 판정이 uncertain(순환·관계 해석 실패)이거나 부분 유효면, 결정이 effective일 때 | 결정은 uncertain, 파일의 사유. 파일 판정 draft는 결정 판정을 바꾸지 않는다 |
 
 - 새 사유 코드는 reason 문자열이다. 응답 스키마 변경이 아니다.
-- 예: DEC-233처럼 `- 상태: 방향 승인 … 발효 전 draft` 형식의 상태 줄은 3번으로 uncertain이다. effective로 내지 않는다.
+- 예: DEC-233처럼 `- 상태: 방향 승인 … 발효 전 draft` 형식의 상태 줄은 순서 2번으로 uncertain이다. effective로 내지 않는다. 결정 항목은 모든 저장소의 문서 항목 뒤에 붙는다. 기존 문서의 순서와 서버 상한 안의 자리를 밀어내지 않는다. DEV 채널의 검토 중 표시는 문서 단위라 결정 하나의 변경을 알리지 않는다.
 - **응답 항목.** 기존 항목 필드만 쓴다. `id`=`DEC-016`, `path`=그 파일, `type`=decision, `title`=절 제목, `status`, `status_raw`, `eligibility`, `reason`, `matched`. 응답 스키마(`knowledge-resolve.schema.json` v2)에 새 필드를 넣지 않는다.
 - **불변.** 목록 파일(`knowledge-manifest.json`)의 내용·스키마, drift 판정, coverage 상태는 바뀌지 않는다. 절 항목은 목록에 싣지 않는다. 기존 문서의 판정·순서·출력은 그대로다. 결정이 맞지 않는 조회의 출력은 바이트 단위로 같아야 한다.
 - **실패 구분.** 저장소를 읽지 못함(coverage 상태), 상태를 읽지 못함(uncertain), 승인 전이라 제외(excluded)는 서로 다른 값으로 나온다.
@@ -326,7 +331,7 @@ manifest의 관계 값(`supersedes`·`superseded_by` 항목)은 다음 표기를
 - 생성기 변경 (별도 티켓): `superseded_scope`·`remaining_valid_scope`를 manifest에 싣기, 순환 검사 추가, 레포 간 `repo-id:id` 참조 지원, `title` 또는 `keywords` 필드 추가.
 - docs 레포 정비 (별도 티켓): finance·carelog 상태 칸 추가, foundation `in_review` 매핑 결정, ADR-0017 범위·remaining 모순과 ADR-0021 귀속 확인.
 - 이 ADR과 ADR-0003의 관계: ADR-0003은 제품 런타임의 corpus 소유와 Retrieval 실행을 다룬다. 이 ADR은 하네스가 docs 레포를 읽는 개발 도구 계약이다. 제품 corpus·embedding·index·tenant 경계를 다루지 않는다.
-- 구현 상태: 결정 기록 절 판정(§3.4.1)은 [개정안 2026-12-29, RPL-683]으로 설계만 확정했다. 구현과 병합은 발효 전이며, 그 전까지 현재 출력은 파일 단위 판정만 한다(RPL-683 결함).
+- 구현 상태: 결정 기록 절 판정(§3.4.1)의 구현은 oh-my-ai 쪽 변경에 있으며 병합 전이다. 병합 전까지 현재 출력은 파일 단위 판정만 한다(RPL-683 결함). [개정안 2026-12-29, RPL-683 · Owner가 설계·구현을 승인함 · main 병합 전까지 발효 전]
 
 ## 7. Trade-off, 추천, Owner 결정 필요 항목
 
