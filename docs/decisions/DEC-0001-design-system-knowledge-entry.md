@@ -19,7 +19,7 @@ supersedes: []
 
 공통 규칙의 정본은 공개 저장소 design-system의 `main` 브랜치 `docs/rules/`다.
 
-- 먼저 읽을 파일: [AI_START_HERE.md](https://github.com/ranikun-labs/design-system/blob/main/AI_START_HERE.md) (읽는 순서 §2, 충돌 우선순위 §3)
+- 먼저 읽을 파일: [AGENTS.md](https://github.com/ranikun-labs/design-system/blob/main/AGENTS.md) (저장소 작업 규칙), [AI_START_HERE.md](https://github.com/ranikun-labs/design-system/blob/main/AI_START_HERE.md) (읽는 순서 §2, 충돌 우선순위 §3)
 - 규칙 목록과 등급: [docs/rules/README.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/README.md)
 
 역할별로 읽을 파일은 아래와 같다. 규칙 자체는 각 링크에서 읽는다.
@@ -32,14 +32,19 @@ supersedes: []
 | UX 문구 (UX writing) | [docs/rules/ux-writing.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/ux-writing.md) · [docs/rules/save-outcome-and-next-action.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/save-outcome-and-next-action.md) · [docs/rules/date-display.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/date-display.md) |
 | 움직임 (motion) | [docs/rules/motion.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/motion.md) |
 | 장식 그래픽 (decoration) | [docs/rules/decoration.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/decoration.md) |
-| 디자인 의도 (design intent, 왜 이렇게 정했나) | [docs/11-integration-architecture.md](https://github.com/ranikun-labs/design-system/blob/main/docs/11-integration-architecture.md) §0 해결하는 문제 · [docs/01-visual-critique-and-candidates.md](https://github.com/ranikun-labs/design-system/blob/main/docs/01-visual-critique-and-candidates.md) §1 시각 원인 분석 |
+| 디자인 의도 (design intent, 왜 이렇게 정했나) | [INTENT.md](https://github.com/ranikun-labs/design-system/blob/main/INTENT.md) (목적·우선순위·판단 원칙) · 보조: [docs/11-integration-architecture.md](https://github.com/ranikun-labs/design-system/blob/main/docs/11-integration-architecture.md) §0 해결하는 문제 · [docs/01-visual-critique-and-candidates.md](https://github.com/ranikun-labs/design-system/blob/main/docs/01-visual-critique-and-candidates.md) §1 시각 원인 분석 |
 
 규칙에는 등급이 있다. **필수**는 위반하면 검수 FAIL이고, **권장**은 근거를 화면 문서에 남기면 예외를 둘 수 있다. **자유**는 제품이 정한다. 검증 방법(자동·수동·혼합)도 같은 표에 적혀 있다.
 
 ## 3. Dev AI 화면 UX (Dev AI screen UX)
 
-- Dev AI 전용 디자인 규칙은 design-system에 정식 규칙으로 없다. 먼저 §2의 공통 규칙을 읽는다.
-- Dev AI의 색 팔레트(Forest Green 계열)와 Art Direction은 미승인 후보다. 공통 Foundation이나 공통 UI에 넣지 않고, 제품 Brand Token으로만 검증한다 ([docs/11-integration-architecture.md](https://github.com/ranikun-labs/design-system/blob/main/docs/11-integration-architecture.md) §6).
+Dev AI 화면의 색과 면은 시점별로 나뉘어 적혀 있다. 아래 셋을 구분해서 읽는다.
+
+- **Owner가 승인한 것 (2026-12-24)**: 화면의 브랜드 표현 강도를 적극과 집중으로 나누는 방향. 기준은 [docs/rules/decoration.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/decoration.md) §1.3이고, 변경 내역은 [docs/rules/CHANGELOG.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/CHANGELOG.md) "2026-12-24" 절에 있다.
+- **Owner가 바꾼 것 (2026-12-29)**: 공개 안내 화면은 진한 초록 면 대신 흰 바탕을 쓴다. 이 결정은 [docs/rules/decoration.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/decoration.md) §1.3 승인 범위 부근(107행)과 [docs/02-foundation.md](https://github.com/ranikun-labs/design-system/blob/main/docs/02-foundation.md) §10의 Dev AI 예시 절(220~230행)에 적혀 있다.
+- **main 병합 시 확정된다고 적힌 것 (아직 정식 아님)**: Dev AI의 진한 초록·연두·옅은 초록을 적극 화면에 쓰는 것, 24보다 큰 제목 판단. 정본 문구는 "main 병합 시 함께 확정"이다. 병합 전까지는 후보로 본다 ([decoration.md](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/decoration.md) 108행, [CHANGELOG](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/CHANGELOG.md) 33행).
+- **토큰**: `tokens/` 목록에 Dev AI 전용 브랜드 토큰 파일이 없다. 그래서 Dev AI 색은 토큰으로 정식 등록되지 않았다. `foundation.tokens.json`의 일반 `green` 팔레트를 Dev AI 색으로 보면 안 된다 ([tokens/README.md](https://github.com/ranikun-labs/design-system/blob/main/tokens/README.md)).
+- **문서끼리 어긋나는 곳**: [CHANGELOG](https://github.com/ranikun-labs/design-system/blob/main/docs/rules/CHANGELOG.md) 31행은 2026-12-24 시점 문장으로 진한 초록 브랜드 면을 승인 대상으로 적는다. 2026-12-29 결정(decoration.md 107행)과 다르다. docs/02의 예시 절도 진한 초록 면을 Dev AI 표현으로 적는다. 어느 문장이 최신인지는 이 문서가 판단하지 않는다. 정본 쪽에서 정리할 일이다.
 - Dev AI 화면의 정식 채택 여부와 범위는 Owner 승인 전까지 확정이 아니다. 이 문서는 채택을 뜻하지 않는다.
 
 ## 4. 시안 (mockup)과 공개하지 않은 결정
@@ -61,7 +66,7 @@ supersedes: []
 2. 제품 구현 상태: 해당 제품의 코드. 실제로 무엇이 동작하는지는 코드가 정한다.
 3. 업무 상태 (무엇을 누가 승인했고 지금 어디까지 왔는가): Jira.
 
-다음은 규칙으로 취급하지 않는다: `docs/proposals/`, `docs/drafts/`, `docs/11` §6 Dev AI 팔레트처럼 미승인으로 표시된 후보. 이것들은 비규범 초안이다.
+다음은 규칙으로 취급하지 않는다: `docs/proposals/`, `docs/drafts/`. 또 `docs/11` §6 Dev AI 후보 팔레트는 "미승인 후보"라고 적혀 있으므로 규칙이 아니다. Dev AI 색과 면 중 정본 문장이 서로 다른 곳(§3)은 이 문서로 해결하지 않는다.
 
 ## 7. 이 문서로 알 수 없는 것 (unknown)
 
